@@ -1,0 +1,9 @@
+.git
+.github
+.codegraph
+Backend
+Frontend/node_modules
+Frontend/build
+Frontend/.env
+*.zip
+*.log
