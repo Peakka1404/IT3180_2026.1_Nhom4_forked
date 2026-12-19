@@ -22,6 +22,7 @@ import {
     ModalCloseButton,
     Link,
   } from '@chakra-ui/react';
+import { billTypeLabel } from 'utils/billType';
   import * as React from 'react';
   import { useToast } from '@chakra-ui/react';
   import { HStack } from '@chakra-ui/react';
@@ -138,14 +139,7 @@ import {
       setCurrentPage(1);
     }, [searchTerm, originalData]);
   
-    const formatBillType = (value) => {
-      if (!value) return value;
-      return value
-        .toLowerCase()
-        .split('_')
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' ');
-    };
+    const formatBillType = (value) => billTypeLabel(value, tr);
   
     const generateColumns = (columnsConfig) => {
       const dataColumns = columnsConfig.map(({ Header, HeaderVi, accessor }) =>
@@ -305,7 +299,7 @@ import {
         flexDirection="column"
         w="100%"
         px="0px"
-        overflowX={{ sm: 'scroll', lg: 'hidden' }}
+        overflowX="auto"
       >
         <Flex px="25px" mb="8px" justifyContent="space-between" align="center">
           <Flex align="center">

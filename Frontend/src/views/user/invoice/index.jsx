@@ -62,6 +62,7 @@ import {
 } from 'react-icons/md';
 import { FaFileExcel } from 'react-icons/fa';
 import { useLanguage } from 'contexts/LanguageContext';
+import { billTypeLabel } from 'utils/billType';
 
 const UserInvoice = () => {
   const { tr, language } = useLanguage();
@@ -808,7 +809,7 @@ const UserInvoice = () => {
                           </Td>
                           <Td>{bill.id}</Td>
                           <Td>{bill.billNumber}</Td>
-                          <Td>{bill.billTypeName || bill.billType}</Td>
+                          <Td>{bill.billTypeName || billTypeLabel(bill.billType, tr)}</Td>
                           <Td>{formatDate(bill.createdAt)}</Td>
                           <Td>{formatDate(bill.dueDate)}</Td>
                           <Td isNumeric>{formatCurrency(bill.amount)}</Td>
@@ -1067,7 +1068,7 @@ const UserInvoice = () => {
                         {invoiceDetail.bills.map(bill => (
                           <Tr key={bill.id}>
                             <Td>{bill.billNumber || "-"}</Td>
-                            <Td>{bill.billTypeName || bill.billType}</Td>
+                            <Td>{bill.billTypeName || billTypeLabel(bill.billType, tr)}</Td>
                             <Td>{bill.description || "N/A"}</Td>
                             <Td isNumeric>{formatCurrency(bill.amount)}</Td>
                           </Tr>

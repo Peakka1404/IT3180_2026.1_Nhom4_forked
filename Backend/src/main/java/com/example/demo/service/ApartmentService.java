@@ -139,10 +139,10 @@ public class ApartmentService {
             if (isFirstResident){
                 ApartmentFeeUnit apartmentFeeUnit = apartmentFeeUnitService.getFeeUnit();
                 if (apartment.getStatus() == ApartmentStatus.RENT) {
-                    billService.saveApartmentBill(apartment, "phí thuê căn hộ " + apartment.getApartmentNumber(), apartmentFeeUnit.getApartmentPricePerM2());
+                    billService.saveApartmentBill(apartment, "Phí thuê căn hộ ", apartmentFeeUnit.getApartmentPricePerM2());
                 }
-                billService.saveApartmentBill(apartment, "phí dịch vụ căn hộ" + apartment.getApartmentNumber(), apartmentFeeUnit.getServiceFeePerM2());
-                billService.saveApartmentBill(apartment, "phí quản lý căn hộ" + apartment.getApartmentNumber(), 7000L);
+                billService.saveApartmentBill(apartment, "Phí dịch vụ căn hộ ", apartmentFeeUnit.getServiceFeePerM2());
+                billService.saveApartmentBill(apartment, "Phí quản lý căn hộ ", 7000L);
             }
         }
     }

@@ -19,6 +19,7 @@ import { useState, useEffect } from 'react';
 import { CopyIcon } from '@chakra-ui/icons';
 import axios from 'axios';
 import { useLanguage } from 'contexts/LanguageContext';
+import { billTypeLabel } from 'utils/billType';
 
 const PaymentModal = ({ isOpen, onClose, id }) => {
   const { tr } = useLanguage();
@@ -121,7 +122,7 @@ const PaymentModal = ({ isOpen, onClose, id }) => {
                           {tr('Căn hộ:', 'Apartment:')} {billData.apartmentNumber}
                         </Text>
                         <Text fontSize="sm" color={textColor}>
-                          {tr('Loại phí:', 'Bill Type:')} {billData.billType}
+                          {tr('Loại phí:', 'Bill Type:')} {billTypeLabel(billData.billType, tr)}
                         </Text>
                         <Text fontSize="sm" color={textColor}>
                           {tr('Số tiền:', 'Amount:')} {billData.amount.toLocaleString()} ₫

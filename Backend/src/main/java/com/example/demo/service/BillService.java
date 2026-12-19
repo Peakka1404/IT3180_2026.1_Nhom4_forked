@@ -335,8 +335,8 @@ public class BillService {
         List<Resident> residents = residentRepository.findAllById(apartment.getResidentIds());
 
         String notificationMessage = String.format(
-                "Hóa đơn %s mới cho căn hộ %s. Số tiền: %,.0f VNĐ. Hạn thanh toán: %s",
-                bill.getBillType(),
+                "Khoản thu mới (%s) cho căn hộ %s. Số tiền: %,.0f VNĐ. Hạn thanh toán: %s",
+                bill.getBillType() == null ? "khoản thu" : bill.getBillType().getLabelVi(),
                 bill.getApartmentNumber(),
                 bill.getAmount(),
                 bill.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))

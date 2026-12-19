@@ -1,10 +1,9 @@
 import React from "react";
 
 // Chakra imports
-import { Flex, useColorModeValue } from "@chakra-ui/react";
+import { Flex, Text, useColorModeValue } from "@chakra-ui/react";
 
 // Custom components
-import { HorizonLogo } from "components/icons/Icons";
 import { HSeparator } from "components/separator/Separator";
 
 export function SidebarBrand() {
@@ -13,7 +12,14 @@ export function SidebarBrand() {
 
   return (
     <Flex align='center' direction='column'>
-      <HorizonLogo h='26px' w='175px' my='32px' color={logoColor} />
+      <Flex align='baseline' my='32px' gap='6px'>
+        <Text fontSize='26px' fontWeight='800' letterSpacing='-0.5px' color={logoColor} lineHeight='1'>
+          BlueMoon
+        </Text>
+        <Text fontSize='14px' fontWeight='700' color='brand.500' lineHeight='1'>
+          SE04
+        </Text>
+      </Flex>
       <HSeparator mb='20px' />
     </Flex>
   );
