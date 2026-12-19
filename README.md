@@ -92,12 +92,31 @@ Backend đọc cấu hình từ biến môi trường, mặc định trỏ tới
 | `MAIL_PASSWORD` | ✅ | – | App Password của Gmail (không dùng mật khẩu Gmail thường) |
 | `JWT_SECRET` | ✅ | – | Chuỗi Base64 dài ít nhất 32 byte, dùng để ký JWT |
 | `SEED_DEMO_ACCOUNTS` | | `true` | `false` để không tạo [tài khoản mẫu](#tài-khoản-mẫu) khi khởi động |
+| `MAIL_FROM_NAME` | | `BlueMoon SE04` | Tên người gửi hiển thị trong hộp thư người nhận (địa chỉ gửi vẫn là `MAIL_USERNAME`) |
+| `GOOGLE_CLIENT_ID` | | – | OAuth Client ID của Google để bật nút **Đăng nhập với Google**; để trống thì nút bị vô hiệu hóa |
 
 ```powershell
 $env:DB_URL = 'jdbc:postgresql://localhost:5432/chungcu_db'
 $env:DB_USERNAME = 'postgres'
 $env:DB_PASSWORD = 'mat-khau-cua-ban'
 ```
+
+### Gửi OTP bằng Gmail
+
+OTP và các email khác được gửi qua Gmail SMTP từ địa chỉ `MAIL_USERNAME`, hiển thị tên người gửi **BlueMoon SE04** và tiêu đề dạng "[BlueMoon SE04] Mã xác minh OTP".
+
+1. Bật **Xác minh 2 bước** cho tài khoản Gmail dùng để gửi.
+2. Vào https://myaccount.google.com/apppasswords, tạo App Password (đặt tên ví dụ `BlueMoon SE04`), nhận chuỗi 16 ký tự.
+3. Đặt `MAIL_USERNAME` là địa chỉ Gmail đó và `MAIL_PASSWORD` là App Password vừa tạo (không dùng mật khẩu Gmail thường). Đổi tên người gửi bằng `MAIL_FROM_NAME` nếu cần.
+
+### Đăng nhập bằng Google
+
+Nút **Đăng nhập với Google** đăng nhập vào tài khoản BlueMoon **đã có** và có cùng email với tài khoản Google; hệ thống không tự tạo tài khoản mới. Ở màn Đăng ký, nút Google chỉ điền sẵn email và họ tên.
+
+1. Vào https://console.cloud.google.com, tạo project (ví dụ `BlueMoon SE04`).
+2. **APIs & Services → OAuth consent screen**: chọn External, đặt tên ứng dụng `BlueMoon SE04`, thêm email của nhóm vào **Test users**.
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID**, loại **Web application**; ở **Authorized JavaScript origins** thêm `http://localhost:3000` (và địa chỉ frontend khi triển khai thật).
+4. Đặt `GOOGLE_CLIENT_ID` bằng Client ID vừa tạo rồi khởi động lại backend. Frontend tự lấy Client ID từ backend, không cần cấu hình thêm.
 
 Spring Boot không tự đọc file `.env`. File mẫu `Backend/.env.example` liệt kê đủ các biến; có thể giữ cấu hình thật trong `Backend/src/main/resources/application-local.properties` (đã được `.gitignore`) và chạy `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"`. Đổi `JWT_SECRET` làm mọi phiên đăng nhập hiện có mất hiệu lực.
 
