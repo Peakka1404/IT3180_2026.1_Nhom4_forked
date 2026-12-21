@@ -27,6 +27,15 @@ public class RegisterController {
     @Autowired
     private OTPService otpService;
 
+    @Autowired
+    private com.example.demo.service.ApartmentService apartmentService;
+
+    /** Danh sách số căn hộ để cư dân chọn khi đăng ký (không kèm thông tin cá nhân). */
+    @GetMapping("/apartment-numbers")
+    public java.util.List<String> apartmentNumbers() {
+        return apartmentService.getApartmentNumbers().stream().sorted().toList();
+    }
+
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(@Valid @RequestBody UserDTO request, 
                                           BindingResult result, 

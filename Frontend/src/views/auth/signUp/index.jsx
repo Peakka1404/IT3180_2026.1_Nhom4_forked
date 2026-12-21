@@ -73,7 +73,16 @@ function SignUp() {
   const [age, setAge] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [apartmentNumbers, setApartmentNumbers] = useState(null);
+  const [apartmentNumber, setApartmentNumber] = useState('');
+  const [apartmentOptions, setApartmentOptions] = useState([]);
+
+  // Danh sách số căn hộ để cư dân chọn căn hộ của mình
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/api/auth/apartment-numbers`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setApartmentOptions(Array.isArray(data) ? data : []))
+      .catch(() => setApartmentOptions([]));
+  }, []);
   const [name, setName] = useState('');
   const [gender, setGender] = useState(''); // Thêm dòng này
   const [password, setPassword] = useState('');
@@ -86,6 +95,10 @@ function SignUp() {
     // Kiểm tra name và password có giá trị không
     if (!name.trim() || !password.trim()) {
       setError([tr('Tên đăng nhập và mật khẩu không được để trống.', 'Username and password must not be empty.')]);
+      return;
+    }
+    if (!apartmentNumber) {
+      setError([tr('Vui lòng chọn căn hộ bạn đang ở.', 'Please select your apartment.')]);
       return;
     }
   
@@ -104,7 +117,7 @@ function SignUp() {
     try {
       const formattedData = {
         ...requestBody,
-        apartmentNumbers: null // Nếu không hợp lệ, gán null
+        apartmentNumbers: [apartmentNumber],
     };
     console.log(
       'Sending JSON to backend:',
@@ -448,6 +461,33 @@ function SignUp() {
                 >
                   <option value="male">{tr('Nam', 'Male')}</option>
                   <option value="female">{tr('Nữ', 'Female')}</option>
+                </Select>
+
+                <FormLabel
+                  display="flex"
+                  ms="4px"
+                  fontSize="sm"
+                  fontWeight="500"
+                  color={textColor}
+                  mb="8px"
+                >
+                  {tr('Căn hộ', 'Apartment')}<Text color={brandStars}>*</Text>
+                </FormLabel>
+                <Select
+                  isRequired={true}
+                  variant="auth"
+                  fontSize="sm"
+                  ms={{ base: '0px', md: '0px' }}
+                  placeholder={tr('Chọn số căn hộ', 'Select apartment number')}
+                  mb="24px"
+                  fontWeight="500"
+                  size="lg"
+                  value={apartmentNumber}
+                  onChange={(e) => setApartmentNumber(e.target.value)}
+                >
+                  {apartmentOptions.map((number) => (
+                    <option key={number} value={number}>{number}</option>
+                  ))}
                 </Select>
 {error && (
   <Box ms="4px" mb="8px">

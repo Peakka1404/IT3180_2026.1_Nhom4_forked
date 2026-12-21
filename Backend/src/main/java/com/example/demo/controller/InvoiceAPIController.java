@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.security.CurrentUserAccess;
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.example.demo.entity.Invoice;
 import com.example.demo.enums.InvoiceStatus;
 import com.example.demo.enums.PaymentStatus;
@@ -28,8 +30,12 @@ public class InvoiceAPIController {
     @Autowired
     private InvoiceService invoiceService;
 
+    @Autowired
+    private CurrentUserAccess access;
+
 
     @GetMapping("/list")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public List<Map<String, Object>> getAllInvoices() {
         List<Invoice> invoices = invoiceService.findAll();
         return invoices.stream()
@@ -103,6 +109,9 @@ public class InvoiceAPIController {
         
         List<Invoice> invoices = invoiceService.filterInvoices(filterParams);
         
+        if (!access.isAdmin()) {        
+            invoices = invoices.stream().filter(i -> access.canAccessApartment(i.getApartmentNumber())).collect(Collectors.toList());        
+        }        
         return invoices.stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
@@ -145,6 +154,7 @@ public class InvoiceAPIController {
     }
 
     @PostMapping("/{id}/mark-paid")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public Map<String, String> markInvoiceAsPaid(@PathVariable Long id) {
         Invoice invoice = invoiceService.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Invoice not found with ID: " + id));
@@ -157,6 +167,7 @@ public class InvoiceAPIController {
     }
     
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public Map<String, String> deleteInvoice(@PathVariable Long id) {
         invoiceService.deleteById(id);
         return Map.of("status", "success", "message", "Invoice deleted successfully");

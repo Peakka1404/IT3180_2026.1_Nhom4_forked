@@ -1,5 +1,6 @@
 package com.example.demo.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.example.demo.validation.ValidPassword;
 import jakarta.persistence.*;
 import lombok.*;
@@ -24,6 +25,7 @@ public class User implements UserDetails {
 
     private String name;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private String role = "USER";
 

@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import org.springframework.scheduling.annotation.Async;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
@@ -32,6 +33,7 @@ public class MailService {
     private static final int OTP_LENGTH = 6;
     private final SecureRandom secureRandom = new SecureRandom();
 
+    @Async
     public void sendOTP(String toEmail, String otp) {
         String subject = "[" + senderName + "] Mã xác minh OTP";
         String text = "Xin chào,\n\n"

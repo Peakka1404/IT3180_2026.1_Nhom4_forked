@@ -30,7 +30,7 @@ public class HomeSecurity {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**", "/user/**", "/error").permitAll()
                 .requestMatchers("/api/webhook/sepay").permitAll()
-                .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
+                .requestMatchers("/api/admin/**", "/admin/**").hasAuthority("ROLE_ADMIN")
                 .anyRequest().authenticated()
 
             )

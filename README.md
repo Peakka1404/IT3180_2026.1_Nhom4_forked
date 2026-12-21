@@ -118,7 +118,7 @@ Nút **Đăng nhập với Google** đăng nhập vào tài khoản BlueMoon **�
 3. **APIs & Services → Credentials → Create credentials → OAuth client ID**, loại **Web application**; ở **Authorized JavaScript origins** thêm `http://localhost:3000` (và địa chỉ frontend khi triển khai thật).
 4. Đặt `GOOGLE_CLIENT_ID` bằng Client ID vừa tạo rồi khởi động lại backend. Frontend tự lấy Client ID từ backend, không cần cấu hình thêm.
 
-Spring Boot không tự đọc file `.env`. File mẫu `Backend/.env.example` liệt kê đủ các biến; có thể giữ cấu hình thật trong `Backend/src/main/resources/application-local.properties` (đã được `.gitignore`) và chạy `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"`. Đổi `JWT_SECRET` làm mọi phiên đăng nhập hiện có mất hiệu lực.
+Khi chạy từ thư mục `Backend`, backend tự đọc file `Backend/.env` (đã được `.gitignore`; biến môi trường cùng tên được ưu tiên). Sao chép `Backend/.env.example` thành `Backend/.env` rồi điền giá trị thật; cũng có thể giữ cấu hình trong `Backend/src/main/resources/application-local.properties` (đã được `.gitignore`) và chạy `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"`. Đổi `JWT_SECRET` làm mọi phiên đăng nhập hiện có mất hiệu lực.
 
 Để dùng PostgreSQL riêng thay cho Docker, tạo database `chungcu_db` trước, sau đó đặt `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` trong cùng cửa sổ PowerShell chạy backend. Backend chạy ở cổng `9090` (`server.port` trong `application.properties`).
 

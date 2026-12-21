@@ -32,6 +32,7 @@ public class ApartmentAPIController {
     private ResidentService residentService;
 
     @GetMapping("/list")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public List<Map<String, Object>> getAllApartments() {
         List<Apartment> apartments = apartmentService.getAllApartments();
         return apartments.stream()
@@ -40,6 +41,7 @@ public class ApartmentAPIController {
     }
 
     @GetMapping("/filter")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public List<Map<String, Object>> filterApartments(
             @RequestParam(value = "apartmentNumber", required = false) String apartmentNumber,
             @RequestParam(value = "roomNumber", required = false) String roomNumber,
@@ -172,6 +174,7 @@ public class ApartmentAPIController {
     }
 
     @GetMapping("/floors")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public List<Integer> getAvailableFloors() {
         return apartmentService.getAllApartments().stream()
                 .map(Apartment::getFloor)
