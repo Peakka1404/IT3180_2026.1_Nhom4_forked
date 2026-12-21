@@ -483,6 +483,13 @@ const generateColumns = (
                   const isAdmin = row.name === 'admin';
 
                   if (typeof cellValue === 'boolean') {
+                      // Tài khoản cư dân tự đăng ký, chưa được duyệt
+                      const pending = !cellValue && row.pendingApproval;
+                      const statusLabel = cellValue
+                          ? tr('Đã kích hoạt', 'Activated')
+                          : pending
+                              ? tr('Chờ duyệt', 'Pending approval')
+                              : tr('Chưa kích hoạt', 'Unactivated');
                       return (
                           <Flex
                               align="center"
@@ -507,13 +514,13 @@ const generateColumns = (
                               }}
                           >
                               <IconButton
-                                  aria-label={cellValue ? tr('Đã kích hoạt', 'Activated') : tr('Chưa kích hoạt', 'Unactivated')}
+                                  aria-label={statusLabel}
                                   icon={
                                       <Icon
                                           w="24px"
                                           h="24px"
                                           me="5px"
-                                          color={cellValue ? 'green.500' : 'red.500'}
+                                          color={cellValue ? 'green.500' : pending ? 'orange.400' : 'red.500'}
                                           as={cellValue ? MdCheckCircle : MdCancel}
                                       />
                                   }
@@ -523,7 +530,7 @@ const generateColumns = (
                                   isDisabled={isAdmin}
                               />
                               <Text color={textColor} fontSize="sm" fontWeight="700">
-                                  {cellValue ? tr('Đã kích hoạt', 'Activated') : tr('Chưa kích hoạt', 'Unactivated')}
+                                  {statusLabel}
                               </Text>
                           </Flex>
                       );

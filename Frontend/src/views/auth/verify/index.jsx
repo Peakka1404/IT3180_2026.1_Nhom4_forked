@@ -115,8 +115,12 @@ function SignIn() {
       if (resendData.message === 'Xác thực thành công!') {
         toast({
           title: tr('Đăng ký thành công!', 'Registration Successful!'),
+          description: tr(
+            'Tài khoản đang chờ Ban quản lý duyệt. Bạn sẽ đăng nhập được sau khi được kích hoạt.',
+            'Your account is waiting for the management board to approve it. You can sign in once it is activated.'
+          ),
           status: 'success',
-          duration: 1000,
+          duration: 6000,
           isClosable: true,
         });
   

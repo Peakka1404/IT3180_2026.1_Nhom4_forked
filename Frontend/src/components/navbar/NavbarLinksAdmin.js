@@ -27,6 +27,7 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '@chakra-ui/react';
 import routes from 'routes';
 import { useLanguage } from 'contexts/LanguageContext';
+import { notificationText } from 'utils/notificationText';
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 
@@ -471,7 +472,7 @@ export default function HeaderLinks(props) {
               >
                 <Flex direction="column" pr="24px">
                   <Text fontSize="sm" fontWeight="600" color={textColor}>
-                    {notification.message}
+                    {notificationText(notification.message, language)}
                   </Text>
                   <Text fontSize="xs" color={notifDateColor}>
                     {new Date(notification.createdAt).toLocaleString()}
@@ -521,7 +522,7 @@ export default function HeaderLinks(props) {
               >
                 <Flex direction="column" pr="24px">
                   <Text fontSize="sm" color={readNotifTextColor}>
-                    {notification.message}
+                    {notificationText(notification.message, language)}
                   </Text>
                   <Text fontSize="xs" color={notifDateColor}>
                     {new Date(notification.createdAt).toLocaleString()}

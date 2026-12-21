@@ -65,9 +65,10 @@ public class ComplaintService {
 
         // Tạo nội dung thông báo
         String notificationMessage = String.format(
-                "Có khiếu nại mới từ %s [phòng số %s]: %s",
+                "Có khiếu nại mới từ %s (căn hộ %s): %s",
                 complainant.getFullName(),
-                complainant.getApartmentNumbers(),
+                complainant.getApartmentNumbers() == null || complainant.getApartmentNumbers().isEmpty()
+                        ? "chưa gắn căn hộ" : String.join(", ", new java.util.TreeSet<>(complainant.getApartmentNumbers())),
                 complaint.getTitle()
         );
 
@@ -96,7 +97,8 @@ public class ComplaintService {
         Resident complainant = complaint.getResident();
 
         String notificationMessage = String.format(
-                "Khiếu nại của bạn %s ",
+                "Khiếu nại \"%s\" của bạn đã chuyển sang trạng thái: %s",
+                complaint.getTitle(),
                 status.getDisplayName()
         );
 

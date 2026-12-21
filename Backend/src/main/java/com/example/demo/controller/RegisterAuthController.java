@@ -54,11 +54,11 @@ public class RegisterAuthController {
             return ResponseEntity.badRequest().body(Map.of("message", "OTP không đúng. Vui lòng thử lại!"));
         }
 
-        userService.addUser(tempUser);
+        userService.registerResident(tempUser);
         session.removeAttribute("tempUser");
         session.removeAttribute("email");
 
-        return ResponseEntity.ok(Map.of("message", "Xác thực thành công!"));
+        return ResponseEntity.ok(Map.of("message", "Xác thực thành công!", "pendingApproval", true));
     }
 
     @PostMapping("/resend-otp")

@@ -2,8 +2,11 @@ import { useEffect, useState } from "react";
 import { Flex, Text, Box, Badge, useColorModeValue } from "@chakra-ui/react";
 import Card from "components/card/Card.js";
 import Menu from "components/menu/MainMenu";
+import { useLanguage } from "contexts/LanguageContext";
+import { notificationText } from "utils/notificationText";
 
 export default function Notifications(props) {
+  const { language } = useLanguage();
   const { ...rest } = props;
   const textColorPrimary = useColorModeValue("secondaryGray.900", "white");
   const unreadBg = useColorModeValue("gray.100", "navy.700");
@@ -80,7 +83,7 @@ export default function Notifications(props) {
               borderRadius="md"
             >
               <Text fontSize="sm" color={textColorPrimary}>
-                {notification.message}
+                {notificationText(notification.message, language)}
               </Text>
               <Text fontSize="xs" color="gray.500">
                 {new Date(notification.createdAt).toLocaleString()}
@@ -112,7 +115,7 @@ export default function Notifications(props) {
               borderColor={readBorderColor}
             >
               <Text fontSize="sm" color={readTextColor}>
-                {notification.message}
+                {notificationText(notification.message, language)}
               </Text>
               <Text fontSize="xs" color="gray.400">
                 {new Date(notification.createdAt).toLocaleString()}

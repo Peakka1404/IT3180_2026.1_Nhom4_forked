@@ -31,6 +31,9 @@ public class UserService {
     private ApartmentService apartmentService;
 
     @Autowired
+    private NotificationService notificationService;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
 
@@ -55,6 +58,38 @@ public class UserService {
         // Gắn cư dân tự đăng ký vào căn hộ đã chọn, giống khi Ban quản lý thêm cư dân
         apartmentService.updateResident(resident);
     }
+    /**
+     * Cư dân tự đăng ký (sau khi xác minh OTP): tài khoản bị khóa cho tới khi
+     * Ban quản lý kiểm tra đúng người ở căn hộ đã chọn và bấm kích hoạt.
+     */
+    public void registerResident(UserDTO request) {
+        addUser(request);
+        User user = userRepository.findByName(request.getName());
+        if (user == null) {
+            return;
+        }
+        user.setActivation(false);
+        user.setPendingApproval(true);
+        userRepository.save(user);
+
+        String apartments = request.getApartmentNumbers() == null || request.getApartmentNumbers().isEmpty()
+                ? "chưa chọn căn hộ" : String.join(", ", new TreeSet<>(request.getApartmentNumbers()));
+        String message = String.format(
+                "Tài khoản mới chờ duyệt: %s (%s), căn hộ %s. Vào Quản lý tài khoản để kích hoạt.",
+                request.getFullName(), request.getName(), apartments);
+        for (User admin : userRepository.findByRole("ADMIN")) {
+            if (admin.getResidentId() == null) {
+                continue;
+            }
+            try {
+                notificationService.createNotification(admin.getResidentId(), message,
+                        "Account: " + request.getName(), "/admin/resident");
+            } catch (RuntimeException ignored) {
+                // Không để lỗi gửi thông báo làm hỏng việc đăng ký
+            }
+        }
+    }
+
     public void addUser(ManualUserDTO request) {
         Resident resident = new Resident();
         resident.setFullName(request.getFullName());
@@ -86,6 +121,7 @@ public class UserService {
             User user = userOptional.get();
             if (!user.isActivation()) {  // Chỉ kích hoạt nếu chưa kích hoạt
                 user.setActivation(true);
+                user.setPendingApproval(false);
                 userRepository.save(user);
                 return true;
             }

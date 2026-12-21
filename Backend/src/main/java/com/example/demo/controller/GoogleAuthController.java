@@ -64,7 +64,9 @@ public class GoogleAuthController {
                     + " chưa có tài khoản BlueMoon. Hãy đăng ký tài khoản với email này trước.");
         }
         if (!user.isActivation()) {
-            return error(HttpStatus.FORBIDDEN, "Tài khoản đã bị vô hiệu hóa, hãy liên hệ Ban quản lý");
+            return error(HttpStatus.FORBIDDEN, user.isAwaitingApproval()
+                    ? "Tài khoản đang chờ Ban quản lý duyệt. Bạn sẽ đăng nhập được sau khi được kích hoạt."
+                    : "Tài khoản đã bị vô hiệu hóa, hãy liên hệ Ban quản lý");
         }
         return ResponseEntity.ok(jwtService.generateToken(user.getName(), "ROLE_" + user.getRole()));
     }
