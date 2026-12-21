@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import com.example.demo.entity.Bill;
 import com.example.demo.entity.Apartment;
 import com.example.demo.entity.ParkingLot;
 import com.example.demo.entity.ParkingRental;
@@ -88,7 +89,7 @@ public class ParkingService {
         }
         parkingRentalRepository.save(rental);
 
-        billService.saveParkingBill(rental);
+        Bill bill = billService.saveParkingBill(rental);
 
         Apartment apartment = rental.getApartment();
         if (apartment == null || apartment.getResidentIds() == null || apartment.getResidentIds().isEmpty()) {
@@ -97,22 +98,27 @@ public class ParkingService {
 
         List<Resident> residents = residentRepository.findAllById(apartment.getResidentIds());
 
+        java.time.format.DateTimeFormatter vn = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
         String notificationMessage = String.format(
-                "Bạn đã thuê thành công bãi đậu xe %s cho xe %s, ngày kết thúc: %s",
+                "Phí gửi xe mới cho căn hộ %s: chỗ %s (%s) từ %s đến %s. Số tiền: %,.0f VNĐ. Hạn thanh toán: %s",
+                apartment.getApartmentNumber(),
                 rental.getParkingLot().getLotCode(),
                 switch (rental.getParkingLot().getType()) {
-                    case CAR -> "Ô tô";
-                    case MOTORBIKE -> "Xe máy";
+                    case CAR -> "ô tô";
+                    case MOTORBIKE -> "xe máy";
                 },
-                rental.getEndDate()
+                rental.getStartDate().format(vn),
+                rental.getEndDate().format(vn),
+                bill.getAmount(),
+                bill.getDueDate().format(vn)
         );
 
         for (Resident resident : residents) {
             notificationService.createNotification(
                     resident.getId(),
                     notificationMessage,
-                    "Parking: Apartment " + apartment.getApartmentNumber(),
-                    "/user/apartment-detail"
+                    "Bill: " + bill.getDescription(),
+                    "/bills/" + bill.getId() + "/payment"
             );
         }
     }

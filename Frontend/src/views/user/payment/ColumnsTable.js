@@ -40,6 +40,7 @@ import { billTypeLabel } from 'utils/billType';
   import Card from 'components/card/Card';
   import Menu from 'components/menu/TableMenu';
   import PaymentModal from './PaymentModal';
+  import { useSearchParams } from 'react-router-dom';
   import { useLanguage } from 'contexts/LanguageContext';
   
   const columnHelper = createColumnHelper();
@@ -61,6 +62,18 @@ import { billTypeLabel } from 'utils/billType';
     const [selectedBillId, setSelectedBillId] = React.useState(null);
     const [selectedContent, setSelectedContent] = React.useState('');
     const { isOpen, onOpen, onClose } = useDisclosure(); // For PaymentModal
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    // Mở thẳng cửa sổ thanh toán khi đến từ thông báo (?billId=...)
+    React.useEffect(() => {
+      const billId = searchParams.get('billId');
+      if (!billId) return;
+      setSelectedBillId(Number(billId));
+      setMode('pay');
+      onOpen();
+      searchParams.delete('billId');
+      setSearchParams(searchParams, { replace: true });
+    }, [searchParams, setSearchParams, onOpen]);
     const contentDisclosure = useDisclosure(); // For content view modal
     const [newPayment, setNewPayment] = React.useState({
       title: '',

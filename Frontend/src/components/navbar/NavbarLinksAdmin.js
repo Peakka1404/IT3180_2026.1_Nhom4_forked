@@ -28,6 +28,7 @@ import { useToast } from '@chakra-ui/react';
 import routes from 'routes';
 import { useLanguage } from 'contexts/LanguageContext';
 import { notificationText } from 'utils/notificationText';
+import { notificationTarget } from 'utils/notificationLink';
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 
@@ -241,7 +242,12 @@ export default function HeaderLinks(props) {
   const handleNotificationClick = async (notification, event) => {
     event.stopPropagation();
 
-    const { id, linkHeader, linkAPI } = notification;
+    const { id, linkAPI } = notification;
+    // Mở ngay trang chứa khoản cần xử lý (VD cửa sổ thanh toán của khoản thu)
+    const target = notificationTarget(linkAPI, userRole);
+    const openTarget = () => {
+      navigate(target);
+    };
     const token = localStorage.getItem('token');
     if (!token) return;
 
@@ -273,17 +279,8 @@ export default function HeaderLinks(props) {
         };
       });
 
-      if (linkHeader && linkAPI) {
-        toast({
-          title: t('navbar.redirectingTo', { target: linkHeader }),
-          status: 'info',
-          duration: 2000,
-          isClosable: true,
-        });
-
-        setTimeout(() => {
-          navigate(linkAPI);
-        }, 2000);
+      if (target) {
+        openTarget();
       }
     } catch (error) {
       console.error('Error marking notification as read:', error);
@@ -294,17 +291,8 @@ export default function HeaderLinks(props) {
         isClosable: true,
       });
 
-      if (linkHeader && linkAPI) {
-        toast({
-          title: t('navbar.redirectingTo', { target: linkHeader }),
-          status: 'info',
-          duration: 2000,
-          isClosable: true,
-        });
-
-        setTimeout(() => {
-          navigate(linkAPI);
-        }, 2000);
+      if (target) {
+        openTarget();
       }
     }
   };

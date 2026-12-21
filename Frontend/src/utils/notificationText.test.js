@@ -30,4 +30,8 @@ describe('notificationText', () => {
   test('leaves manual announcements unchanged', () => {
     expect(notificationText('Lịch cắt nước ngày 25/12', 'en')).toBe('Lịch cắt nước ngày 25/12');
   });
+  test('translates parking fee notifications', () => {
+    expect(notificationText('Phí gửi xe mới cho căn hộ 0601: chỗ A12 (ô tô) từ 21/12/2026 đến 20/03/2027. Số tiền: 3.600.000 VNĐ. Hạn thanh toán: 28/12/2026', 'en'))
+      .toBe('New parking fee for apartment 0601: spot A12 (car) from 21/12/2026 to 20/03/2027. Amount: 3.600.000 VND. Due date: 28/12/2026');
+  });
 });

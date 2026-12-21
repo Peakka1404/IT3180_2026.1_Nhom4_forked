@@ -27,6 +27,21 @@ public class SepayQrController {
     @Autowired
     private CurrentUserAccess access;
 
+    @Autowired
+    private com.example.demo.config.SepayConfig sepayConfig;
+
+    /** Tài khoản nhận tiền đang cấu hình (biến môi trường SEPAY_*), để giao diện hiển thị đúng. */
+    @GetMapping("/bank-info")
+    public java.util.Map<String, Object> bankInfo() {
+        String number = sepayConfig.getAccountNumber();
+        boolean configured = number != null && !number.isBlank();
+        return java.util.Map.of(
+                "configured", configured,
+                "bank", configured ? sepayConfig.getAccountBank() : "",
+                "accountNumber", configured ? number : "",
+                "accountName", configured ? sepayConfig.getAccountName() : "");
+    }
+
     @GetMapping("/{billId}")
     public ResponseEntity<?> getQrCodeUrl(@PathVariable Long billId) {
         return billService.findById(billId)

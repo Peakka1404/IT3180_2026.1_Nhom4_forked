@@ -37,12 +37,18 @@ const describe = (text, en) => {
     .replace(/^Phí thuê căn hộ\s*/i, 'Apartment rent ')
     .replace(/^Phí dịch vụ căn hộ\s*/i, 'Apartment service fee ')
     .replace(/^Phí quản lý căn hộ\s*/i, 'Apartment management fee ')
+    .replace(/^Phí gửi xe ô tô chỗ\s*/i, 'Car parking fee, spot ')
+    .replace(/^Phí gửi xe xe máy chỗ\s*/i, 'Motorbike parking fee, spot ')
     .replace(/^Tiền điện\s*/i, 'Electricity ')
     .replace(/^Tiền nước\s*/i, 'Water ')
     .replace(/tháng/gi, 'month');
 };
 
 const RULES = [
+  {
+    re: /^Phí gửi xe mới cho căn hộ (\S+): chỗ (\S+) \((ô tô|xe máy)\) từ (\S+) đến (\S+)\. Số tiền: (.+?) VNĐ\. Hạn thanh toán: (.+)$/,
+    en: (m) => `New parking fee for apartment ${m[1]}: spot ${m[2]} (${m[3] === 'ô tô' ? 'car' : 'motorbike'}) from ${m[4]} to ${m[5]}. Amount: ${m[6]} VND. Due date: ${m[7]}`,
+  },
   {
     re: /^Tài khoản mới chờ duyệt: (.+) \((.+?)\), căn hộ (.+)\. Vào Quản lý tài khoản để kích hoạt\.$/,
     en: (m) => `New account awaiting approval: ${m[1]} (${m[2]}), apartment ${m[3] === 'chưa chọn căn hộ' ? 'not selected' : m[3]}. Open Account management to activate it.`,

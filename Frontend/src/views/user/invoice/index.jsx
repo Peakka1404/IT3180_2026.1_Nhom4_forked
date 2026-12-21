@@ -63,6 +63,7 @@ import {
 import { FaFileExcel } from 'react-icons/fa';
 import { useLanguage } from 'contexts/LanguageContext';
 import { billTypeLabel } from 'utils/billType';
+import { useSearchParams } from 'react-router-dom';
 
 const UserInvoice = () => {
   const { tr, language } = useLanguage();
@@ -77,6 +78,7 @@ const UserInvoice = () => {
   const [unpaidBills, setUnpaidBills] = useState([]);
   const [selectedBills, setSelectedBills] = useState([]);
   const [invoices, setInvoices] = useState([]);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [invoiceDetail, setInvoiceDetail] = useState(null);
   const [paymentQrCode, setPaymentQrCode] = useState(null);
   const { isOpen: isDetailOpen, onOpen: onDetailOpen, onClose: onDetailClose } = useDisclosure();
@@ -306,6 +308,22 @@ const UserInvoice = () => {
       setIsLoading(false);
     }
   };
+
+  // Đến từ thông báo (?invoiceId=...): mở mã QR nếu chưa trả, ngược lại mở chi tiết
+  useEffect(() => {
+    const invoiceId = searchParams.get('invoiceId');
+    if (!invoiceId || invoices.length === 0) return;
+    const invoice = invoices.find((i) => String(i.id) === invoiceId);
+    searchParams.delete('invoiceId');
+    setSearchParams(searchParams, { replace: true });
+    if (!invoice) return;
+    if (invoice.status === 'PAID') {
+      viewInvoiceDetail(invoice.id);
+    } else {
+      showPaymentQr(invoice);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [invoices, searchParams]);
 
   // Xem chi tiết hóa đơn tổng hợp
   const viewInvoiceDetail = async (id) => {
