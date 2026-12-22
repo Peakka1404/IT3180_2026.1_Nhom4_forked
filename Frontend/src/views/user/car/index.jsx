@@ -71,9 +71,15 @@ export default function ParkingBookingPage() {
   });
   const [selectedSpot, setSelectedSpot] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  // Ngày hôm nay theo giờ máy (yyyy-mm-dd) làm ngày bắt đầu mặc định
+  const todayStr = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
   const [formData, setFormData] = useState({
     apartmentNumber: '',
     parkingLotCode: '',
+    startDate: todayStr(),
     endDate: '',
     plate: '',
   });
@@ -188,13 +194,23 @@ export default function ParkingBookingPage() {
 
   const handleModalSubmit = async () => {
     try {
-      const { apartmentNumber, parkingLotCode, endDate, plate } = formData;
+      const { apartmentNumber, parkingLotCode, startDate, endDate, plate } = formData;
   
-      if (!apartmentNumber || !parkingLotCode || !endDate || !plate) {
+      if (!apartmentNumber || !parkingLotCode || !startDate || !endDate || !plate) {
         toast({
           title: tr('Vui lòng điền đầy đủ thông tin', 'Please fill in all fields'),
           status: 'warning',
           duration: 2000,
+          isClosable: true,
+        });
+        return;
+      }
+
+      if (endDate <= startDate) {
+        toast({
+          title: tr('Ngày kết thúc phải sau ngày bắt đầu', 'End date must be after the start date'),
+          status: 'warning',
+          duration: 2500,
           isClosable: true,
         });
         return;
@@ -204,6 +220,7 @@ export default function ParkingBookingPage() {
   
       const requestBody = {
         parkingLotCode: parkingLotCode,
+        startDate: startDate,
         endDate: endDate,
         plate: plate,
       };
@@ -238,6 +255,7 @@ export default function ParkingBookingPage() {
         setFormData({
           apartmentNumber: '',
           parkingLotCode: '',
+          startDate: todayStr(),
           endDate: '',
           plate: '',
         });
@@ -487,10 +505,25 @@ export default function ParkingBookingPage() {
         />
       </FormControl>
       <FormControl mb="4">
+        <FormLabel color={textColor}>{tr('Ngày bắt đầu', 'Start Date')}</FormLabel>
+        <Input
+          name="startDate"
+          type="date"
+          min={todayStr()}
+          value={formData.startDate}
+          onChange={handleInputChange}
+          bg={inputBg}
+          color={textColor}
+          borderColor={inputBorderColor}
+          sx={{ colorScheme: colorMode }}
+        />
+      </FormControl>
+      <FormControl mb="4">
         <FormLabel color={textColor}>{tr('Ngày kết thúc', 'End Date')}</FormLabel>
         <Input
           name="endDate"
           type="date"
+          min={formData.startDate || todayStr()}
           value={formData.endDate}
           onChange={handleInputChange}
           bg={inputBg}

@@ -384,6 +384,18 @@ export default function ParkingBookingPage() {
                                     <FormLabel color={textColor}>{tr('Biển số', 'License Plate')}</FormLabel>
                                     <Input value={bookingDetail.licensePlate} isReadOnly bg={inputBg} color={textColor} borderColor={inputBorderColor} />
                                 </FormControl>
+                                {bookingDetail.startDate && (
+                                    <FormControl mb="4">
+                                        <FormLabel color={textColor}>{tr('Ngày bắt đầu', 'Start Date')}</FormLabel>
+                                        <Input
+                                            value={new Date(bookingDetail.startDate).toLocaleDateString(language === 'vi' ? 'vi-VN' : 'en-US')}
+                                            isReadOnly
+                                            bg={inputBg}
+                                            color={textColor}
+                                            borderColor={inputBorderColor}
+                                        />
+                                    </FormControl>
+                                )}
                                 <FormControl mb="4">
                                     <FormLabel color={textColor}>{tr('Ngày kết thúc', 'End Date')}</FormLabel>
                                     <Input

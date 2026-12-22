@@ -56,8 +56,12 @@ public class ParkingRentalController {
     public ResponseEntity<?> createRental(@RequestParam("apartmentNumber") String apartmentNumber,
                                           @Valid @RequestBody ParkingRentalFormDto form) {
 
-        if (form.getEndDate() != null && !form.getEndDate().isAfter(LocalDate.now())) {
-            return ResponseEntity.badRequest().body("Ngày đến hạn phải sau ngày hôm nay");
+        LocalDate startDate = form.getStartDate() != null ? form.getStartDate() : LocalDate.now();
+        if (startDate.isBefore(LocalDate.now())) {
+            return ResponseEntity.badRequest().body("Ngày bắt đầu không được trước hôm nay");
+        }
+        if (form.getEndDate() == null || !form.getEndDate().isAfter(startDate)) {
+            return ResponseEntity.badRequest().body("Ngày kết thúc phải sau ngày bắt đầu");
         }
 
         if (!access.canAccessApartment(apartmentNumber)) {
@@ -78,7 +82,7 @@ public class ParkingRentalController {
         ParkingRental rental = new ParkingRental();
         rental.setApartment(apartment);
         rental.setParkingLot(selectedLot);
-        rental.setStartDate(LocalDate.now());
+        rental.setStartDate(startDate);
         rental.setEndDate(form.getEndDate());
         rental.getParkingLot().setStatus(ParkingLotStatus.RENTED);
         rental.getParkingLot().setPlate(form.getPlate());
@@ -103,6 +107,7 @@ public class ParkingRentalController {
             System.out.println(rental.getId());
             response.put("apartmentNumber", rental.getApartment().getApartmentNumber());
             response.put("licensePlate", parkingLot.getPlate());
+            response.put("startDate", rental.getStartDate());
             response.put("endDate", rental.getEndDate());
         } else {
             response.put("rental", null);

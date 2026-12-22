@@ -34,10 +34,7 @@ public class ApartmentAPIController {
     @GetMapping("/list")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public List<Map<String, Object>> getAllApartments() {
-        List<Apartment> apartments = apartmentService.getAllApartments();
-        return apartments.stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
+        return toDtos(apartmentService.getAllApartments());
     }
 
     @GetMapping("/filter")
@@ -88,11 +85,7 @@ public class ApartmentAPIController {
 
         filterParams.put("filterLogic", filterLogic);
 
-        List<Apartment> apartments = apartmentService.filterApartments(filterParams);
-
-        return apartments.stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
+        return toDtos(apartmentService.filterApartments(filterParams));
     }
 
     private List<Integer> parseMultipleValues(String values) {
@@ -149,7 +142,21 @@ public class ApartmentAPIController {
                 .collect(Collectors.toList());
     }
 
-    private Map<String, Object> convertToDto(Apartment apartment) {
+    /** Chuyển danh sách căn hộ sang DTO, nạp tên cư dân của tất cả căn hộ bằng một truy vấn (NFR-001). */
+    private List<Map<String, Object>> toDtos(List<Apartment> apartments) {
+        List<Long> residentIds = apartments.stream()
+                .filter(a -> a.getResidentIds() != null)
+                .flatMap(a -> a.getResidentIds().stream())
+                .distinct()
+                .collect(Collectors.toList());
+        Map<Long, String> names = residentIds.isEmpty() ? Map.of()
+                : residentService.findAllById(residentIds).stream()
+                    .collect(Collectors.toMap(Resident::getId,
+                            r -> r.getFullName() == null ? "" : r.getFullName(), (a, b) -> a));
+        return apartments.stream().map(a -> convertToDto(a, names)).collect(Collectors.toList());
+    }
+
+    private Map<String, Object> convertToDto(Apartment apartment, Map<Long, String> residentNames) {
         Map<String, Object> dto = new HashMap<>();
         dto.put("id", apartment.getId());
         dto.put("apartmentNumber", apartment.getApartmentNumber());
@@ -161,9 +168,9 @@ public class ApartmentAPIController {
         List<String> residentName = new ArrayList<>();
         if (apartment.getResidentIds() != null && !apartment.getResidentIds().isEmpty()) {
             for (Long id : apartment.getResidentIds()) {
-                Resident resident = residentService.findById(id);
-                if (resident != null) {
-                    residentName.add(resident.getFullName());
+                String name = residentNames.get(id);
+                if (name != null) {
+                    residentName.add(name);
                 }
             }
         }

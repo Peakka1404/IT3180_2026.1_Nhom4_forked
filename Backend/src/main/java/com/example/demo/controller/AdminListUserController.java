@@ -53,6 +53,12 @@ public class AdminListUserController {
         User currentUser = getCurrentUser();
         boolean isSuperAdmin = isCurrentUserSuperAdmin();
 
+        // Nạp toàn bộ cư dân liên quan bằng một truy vấn (tránh N+1, NFR-001)
+        List<Long> residentIds = users.stream().map(User::getResidentId)
+                .filter(java.util.Objects::nonNull).distinct().collect(Collectors.toList());
+        Map<Long, Resident> residents = residentService.findAllById(residentIds).stream()
+                .collect(Collectors.toMap(Resident::getId, r -> r, (a, b) -> a));
+
         List<Map<String, Object>> result = users.stream().map(user -> {
             Map<String, Object> item = new HashMap<>();
             item.put("id", user.getId());
@@ -66,7 +72,7 @@ public class AdminListUserController {
             item.put("canEdit", canEdit);
 
             if (user.getResidentId() != null) {
-                Resident resident = residentService.findById(user.getResidentId());
+                Resident resident = residents.get(user.getResidentId());
                 if (resident != null) {
                     item.put("fullName", resident.getFullName());
                     item.put("apartmentNumbers", resident.getApartmentNumbers());

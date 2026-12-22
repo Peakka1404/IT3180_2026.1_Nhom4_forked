@@ -181,9 +181,13 @@ public class BillAPIController {
             throw new IllegalArgumentException("Bill not found with ID: " + id);
         }
 
+        boolean wasPaid = bill.getStatus() == BillStatus.PAID;
         bill.setStatus(BillStatus.PAID);
         billService.save(bill);
-        
+        if (!wasPaid) {
+            billService.sendPaymentConfirmation(bill); // US18
+        }
+
         return Map.of("status", "success", "message", "Bill marked as paid successfully");
     }
     
@@ -222,10 +226,15 @@ public class BillAPIController {
                 .collect(Collectors.toList());
 
         List<Bill> bills = billService.findAllById(ids);
+        // Chỉ báo "thanh toán thành công" cho khoản chuyển từ chưa trả sang đã trả (US18)
+        List<Bill> newlyPaid = bills.stream()
+                .filter(b -> billStatus == BillStatus.PAID && b.getStatus() != BillStatus.PAID)
+                .collect(Collectors.toList());
         for (Bill bill : bills) {
             bill.setStatus(billStatus);
         }
         billService.saveAll(bills);
+        newlyPaid.forEach(billService::sendPaymentConfirmation);
 
         return ResponseEntity.ok(Map.of(
                 "success", true,

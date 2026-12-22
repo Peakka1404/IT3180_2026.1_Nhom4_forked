@@ -476,7 +476,9 @@ public class BillService {
         
         bill.setStatus(BillStatus.PAID);
         billRepository.save(bill);
-        
+        // US18: cư dân nhận thông báo "thanh toán thành công" cả khi nộp tiền mặt
+        sendPaymentConfirmation(bill);
+
         System.out.println("Admin " + username + " đã xác nhận thanh toán cho khoản thu ID: " + billId);
         
         return bill;
