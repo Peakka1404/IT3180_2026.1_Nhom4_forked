@@ -79,6 +79,25 @@ docker compose up -d
 
 Lệnh `down -v` xóa toàn bộ dữ liệu trong volume. Lần chạy backend tiếp theo sẽ tạo lại bảng, 50 căn hộ mẫu và các tài khoản mẫu.
 
+## Triển khai
+
+- **Frontend:** Vercel, project `bluemoon-se04` (thư mục gốc `Frontend`, cấu hình trong `Frontend/vercel.json`) – https://bluemoon-se04.vercel.app
+- **Backend:** Render, dịch vụ `bluemoon-se04-backend` tạo từ `render.yaml` (Docker, thư mục `Backend`) – https://bluemoon-se04-backend.onrender.com
+- **Database:** PostgreSQL trên Aiven.
+
+Cả hai tự deploy lại mỗi khi có commit mới trên nhánh đang theo dõi. Biến môi trường:
+
+| Nơi | Biến | Ghi chú |
+|---|---|---|
+| Vercel | `REACT_APP_API_BASE_URL` | Địa chỉ backend trên Render |
+| Render | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Kết nối Aiven; mật khẩu chỉ nhập trên Render |
+| Render | `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_NAME` | Gmail gửi OTP (mật khẩu ứng dụng) |
+| Render | `GOOGLE_CLIENT_ID` | Đăng nhập Google; thêm địa chỉ Vercel vào Authorized JavaScript origins |
+| Render | `CORS_ALLOWED_ORIGINS` | Các địa chỉ frontend được gọi API, cách nhau bởi dấu phẩy |
+| Render | `JWT_SECRET`, `SEED_DEMO_ACCOUNTS=false` | `JWT_SECRET` do Render tự sinh |
+
+Gói miễn phí của Render tạm dừng dịch vụ khi không dùng, nên lần truy cập đầu tiên có thể mất khoảng một phút.
+
 ## Cấu hình kết nối
 
 Backend đọc cấu hình từ biến môi trường, mặc định trỏ tới PostgreSQL trong Docker tại `localhost:5432`, database `chungcu_db`.
