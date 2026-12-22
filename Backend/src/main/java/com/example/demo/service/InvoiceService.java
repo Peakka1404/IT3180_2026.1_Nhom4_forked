@@ -326,8 +326,8 @@ public class InvoiceService {
     private void sendInvoiceNotification(Invoice invoice, List<Long> residentIds) {
         List<Resident> residents = residentRepository.findAllById(residentIds);
         
-        String notificationMessage = String.format(
-                "Hóa đơn tổng hợp mới cho căn hộ %s. Số tiền: %d VNĐ. Vui lòng thanh toán.",
+        String notificationMessage = String.format(com.example.demo.util.VnFormat.VN, 
+                "Hóa đơn tổng hợp mới cho căn hộ %s. Số tiền: %,d VNĐ. Vui lòng thanh toán.",
                 invoice.getApartmentNumber(),
                 invoice.getTotalAmount()
         );
@@ -342,7 +342,7 @@ public class InvoiceService {
     private void sendPaymentConfirmation(Invoice invoice, List<Long> residentIds) {
         List<Resident> residents = residentRepository.findAllById(residentIds);
         
-        String notificationMessage = String.format(
+        String notificationMessage = String.format(com.example.demo.util.VnFormat.VN, 
                 "Thanh toán thành công! Hóa đơn tổng hợp %s cho căn hộ %s đã được thanh toán. Số tiền: %,.0f VNĐ.",
                 invoice.getInvoiceNumber(),
                 invoice.getApartmentNumber(),
@@ -606,7 +606,7 @@ public class InvoiceService {
             
             List<Long> residentIds = new ArrayList<>(apartment.getResidentIds());
             if (!residentIds.isEmpty()) {
-                String reminderMessage = String.format(
+                String reminderMessage = String.format(com.example.demo.util.VnFormat.VN, 
                         "NHẮC NHỞ THANH TOÁN: Hóa đơn tổng hợp %s cho căn hộ %s sắp đến hạn. " +
                         "Số tiền: %,.0f VNĐ. Hạn thanh toán: %s. Vui lòng thanh toán đúng hạn!",
                         invoice.getInvoiceNumber(),

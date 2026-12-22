@@ -114,7 +114,7 @@ public class SepayWebhookController {
             return ok("Bill already paid");
         }
         if (bill.getAmount() == null || Math.abs(bill.getAmount() - amount) >= 0.5) {
-            bill.setPaymentError(String.format("Chuyển khoản %,.0f VNĐ không khớp số tiền %,.0f VNĐ (giao dịch %s)",
+            bill.setPaymentError(String.format(com.example.demo.util.VnFormat.VN, "Chuyển khoản %,.0f VNĐ không khớp số tiền %,.0f VNĐ (giao dịch %s)",
                     amount, bill.getAmount() == null ? 0 : bill.getAmount(), transactionId));
             billService.save(bill);
             return ok("Amount does not match");

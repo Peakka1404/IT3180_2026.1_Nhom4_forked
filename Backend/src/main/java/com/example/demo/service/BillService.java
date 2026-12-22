@@ -354,7 +354,7 @@ public class BillService {
 
         List<Resident> residents = residentRepository.findAllById(apartment.getResidentIds());
 
-        String notificationMessage = String.format(
+        String notificationMessage = String.format(com.example.demo.util.VnFormat.VN, 
                 "Khoản thu mới (%s) cho căn hộ %s. Số tiền: %,.0f VNĐ. Hạn thanh toán: %s",
                 bill.getBillType() == null ? "khoản thu" : bill.getBillType().getLabelVi(),
                 bill.getApartmentNumber(),
@@ -387,7 +387,7 @@ public class BillService {
             }
 
             Set<Long> residentIds = apartment.getResidentIds();
-            String reminderMessage = String.format(
+            String reminderMessage = String.format(com.example.demo.util.VnFormat.VN, 
                     "NHẮC NHỞ THANH TOÁN: Khoản thu (%s) cho căn hộ %s sắp đến hạn. " +
                     "Số tiền: %,.0f VNĐ. Hạn thanh toán: %s. Vui lòng thanh toán đúng hạn!",
                     bill.getBillType() == null ? "khoản thu" : bill.getBillType().getLabelVi(),
@@ -444,7 +444,7 @@ public class BillService {
 
         List<Resident> residents = residentRepository.findAllById(apartment.getResidentIds());
 
-        String notificationMessage = String.format(
+        String notificationMessage = String.format(com.example.demo.util.VnFormat.VN, 
                 "Thanh toán thành công! Khoản thu (%s) cho căn hộ %s đã được thanh toán. Số tiền: %,.0f VNĐ.",
                 bill.getBillType() == null ? "khoản thu" : bill.getBillType().getLabelVi(),
                 bill.getApartmentNumber(),

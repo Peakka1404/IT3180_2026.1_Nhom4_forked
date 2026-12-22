@@ -99,7 +99,7 @@ public class ParkingService {
         List<Resident> residents = residentRepository.findAllById(apartment.getResidentIds());
 
         java.time.format.DateTimeFormatter vn = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        String notificationMessage = String.format(
+        String notificationMessage = String.format(com.example.demo.util.VnFormat.VN, 
                 "Phí gửi xe mới cho căn hộ %s: chỗ %s (%s) từ %s đến %s. Số tiền: %,.0f VNĐ. Hạn thanh toán: %s",
                 apartment.getApartmentNumber(),
                 rental.getParkingLot().getLotCode(),

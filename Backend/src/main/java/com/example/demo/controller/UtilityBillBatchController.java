@@ -90,7 +90,7 @@ public class UtilityBillBatchController {
                         electricityBill.setAmount(electricity * electricityFeePerKWh);
                         electricityBill.setStatus(BillStatus.UNPAID);
                         electricityBill.setDueDate(dueDate);
-                        electricityBill.setDescription(String.format("Tiền điện tháng %d %d chung cư số %s", //: %.2f kWh x %,d VND = %.2f VND",
+                        electricityBill.setDescription(String.format(com.example.demo.util.VnFormat.VN, "Tiền điện tháng %d %d chung cư số %s", //: %.2f kWh x %,d VND = %.2f VND",
                                 LocalDate.now().getMonthValue(),
                                 LocalDate.now().getYear(),
                                 apartmentNumber));
@@ -108,7 +108,7 @@ public class UtilityBillBatchController {
                         waterBill.setAmount(water * waterFeePerM3);
                         waterBill.setStatus(BillStatus.UNPAID);
                         waterBill.setDueDate(dueDate);
-                        waterBill.setDescription(String.format("Tiền nước tháng %d %d chung cư số %s", //: %.2f m³ x %,d VND = %.2f VND",
+                        waterBill.setDescription(String.format(com.example.demo.util.VnFormat.VN, "Tiền nước tháng %d %d chung cư số %s", //: %.2f m³ x %,d VND = %.2f VND",
                                 LocalDate.now().getMonthValue(),
                                 LocalDate.now().getYear(),
                                 apartmentNumber));
@@ -135,7 +135,7 @@ public class UtilityBillBatchController {
                         for (Long residentId : apartment.getResidentIds()) {
                             notificationService.createNotification(
                                     residentId,
-                                    String.format("Khoản thu mới: %s. Số tiền: %,.0f VNĐ.", bill.getDescription(), bill.getAmount()),
+                                    String.format(com.example.demo.util.VnFormat.VN, "Khoản thu mới: %s. Số tiền: %,.0f VNĐ.", bill.getDescription(), bill.getAmount()),
                                     "Bill: " + bill.getDescription(),
                                     "/bills/" + bill.getId() + "/payment"
                             );
