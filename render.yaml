@@ -6,7 +6,7 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    branch: feature/google-login-gmail-otp
+    branch: main
     rootDir: Backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/auth/google/client-id

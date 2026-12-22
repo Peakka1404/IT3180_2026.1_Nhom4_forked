@@ -11,6 +11,22 @@
 - Tạo, sửa, xóa và tìm khoản thu theo căn hộ; tạo khoản thu điện, nước hàng loạt từ lượng tiêu thụ; xác nhận thanh toán tiền mặt. Cư dân chỉ xem được khoản thu của căn hộ mình.
 - Trang chủ hiển thị lịch sự kiện cộng đồng sắp tới (họp cư dân, dọn dẹp, ngày hội, họp ban quản trị), tính theo ngày hiện tại.
 - Quản lý loại và đợt đóng góp (mục tiêu số tiền, thời gian), đóng, hủy, mở lại đợt, tạo khoản đóng góp cho toàn bộ căn hộ và xuất Excel; cư dân xem và đăng ký đóng góp.
+- Gộp khoản chưa thanh toán thành hóa đơn tổng hợp, tải Word/PDF; thanh toán bằng mã QR SePay và đối soát tự động qua webhook.
+- Cư dân thuê chỗ đỗ xe; hệ thống tự tạo khoản phí gửi xe theo đơn giá tháng và gửi thông báo kèm liên kết thanh toán.
+- Thông báo cho cư dân (gửi tay hoặc tự động khi có khoản thu, thanh toán, phản ánh được xử lý); bấm vào thông báo mở đúng khoản cần xử lý.
+- Cư dân gửi và theo dõi phản ánh; ban quản lý cập nhật trạng thái xử lý.
+- Đăng nhập bằng Google; tài khoản cư dân tự đăng ký phải được ban quản lý duyệt trước khi dùng. Giao diện có tiếng Việt và tiếng Anh.
+
+## Cấu trúc thư mục
+
+| Thư mục | Nội dung |
+|---|---|
+| `Backend/` | Spring Boot (Java 17): `controller`, `service`, `repository`, `entity`, `dto`, `security`, `config`; test trong `src/test` |
+| `Backend/scripts/` | Công cụ chạy thử cục bộ (SMTP giả để nhận OTP) |
+| `Frontend/` | React + Chakra UI: trang trong `src/views` (`admin`, `user`, `auth`), thành phần dùng chung trong `src/components`, tiện ích trong `src/utils`, bản dịch trong `src/i18n` |
+| `docs/diagram/` | Sơ đồ UML và ERD (PlantUML) |
+| `docs/qa/` | Kế hoạch, test case, kết quả và báo cáo kiểm thử |
+| `render.yaml`, `Frontend/vercel.json` | Cấu hình triển khai backend (Render) và frontend (Vercel) |
 
 ## Cài đặt và chạy
 
@@ -54,7 +70,7 @@ Lần chạy đầu, backend tự tạo bảng và các tài khoản dưới đ�
 
 | Vai trò | Tên đăng nhập | Mật khẩu ban đầu | Họ tên | Căn hộ | Ghi chú |
 |---|---|---|---|---|---|
-| Ban quản lý (`ADMIN`) | `admin` | `1234567890` | Admin User | – | Super admin, khóa được cả tài khoản `ADMIN` khác |
+| Ban quản lý (`ADMIN`) | `admin` | `1234567890` | Nguyễn Đình Nam Khánh | – | Super admin, khóa được cả tài khoản `ADMIN` khác |
 | Kế toán (`ADMIN`) | `ketoan` | `Ketoan@123` | Nguyễn Văn A | – | Quyền quản trị, không khóa được tài khoản `ADMIN` khác |
 | Cư dân (`USER`) | `cudan01` | `Cudan01@123` | Phạm Văn B | `A0012` | Thường trú |
 | Cư dân (`USER`) | `cudan02` | `Cudan02@123` | Nguyễn Thị C | `A0023`, `A0024` | Tạm trú, ở hai căn hộ |

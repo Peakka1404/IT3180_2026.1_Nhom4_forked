@@ -3,7 +3,6 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import AuthLayout from './layouts/auth';
 import AdminLayout from './layouts/admin';
 import UserLayout from './layouts/user';
-import RTLLayout from './layouts/rtl';
 import { ChakraProvider } from '@chakra-ui/react';
 import initialTheme from './theme/theme';
 import { useState, useEffect } from 'react';
@@ -55,11 +54,6 @@ export default function Main() {
                 <UserLayout theme={currentTheme} setTheme={setCurrentTheme} />
               </AuthGuard>
             }
-          />
-
-          <Route 
-            path="rtl/*"
-            element={<RTLLayout theme={currentTheme} setTheme={setCurrentTheme} />}
           />
 
           <Route path="/" element={<Navigate to="/auth/sign-in" replace />} />
