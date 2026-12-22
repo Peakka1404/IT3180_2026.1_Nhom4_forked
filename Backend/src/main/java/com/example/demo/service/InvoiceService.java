@@ -520,10 +520,10 @@ public class InvoiceService {
         } else {
             // Xử lý logic AND - sử dụng truy vấn phức tạp với Repository
             List<Invoice> result = invoiceRepository.findByFilters(
-                invoiceNumber,
-                apartmentNumber,
-                residentName,
-                description,
+                invoiceNumber == null ? "" : invoiceNumber,
+                apartmentNumber == null ? "" : apartmentNumber,
+                residentName == null ? "" : residentName,
+                description == null ? "" : description,
                 minAmount,
                 maxAmount,
                 fromDueDate,

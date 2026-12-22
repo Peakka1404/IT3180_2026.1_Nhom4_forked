@@ -33,11 +33,12 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
     @Query("SELECT i FROM Invoice i WHERE i.dueDate < :dueDate AND i.status = :status")
     List<Invoice> findInvoicesWithDueDateApproaching(@Param("dueDate") LocalDate dueDate, @Param("status") InvoiceStatus status);
     
+    // Tham số chuỗi truyền "" khi không lọc (PostgreSQL không suy được kiểu của tham số chuỗi null)
     @Query("SELECT i FROM Invoice i WHERE " +
-           "(:invoiceNumber IS NULL OR LOWER(i.invoiceNumber) LIKE LOWER(CONCAT('%', :invoiceNumber, '%'))) AND " +
-           "(:apartmentNumber IS NULL OR LOWER(i.apartmentNumber) LIKE LOWER(CONCAT('%', :apartmentNumber, '%'))) AND " +
-           "(:residentName IS NULL OR LOWER(i.residentName) LIKE LOWER(CONCAT('%', :residentName, '%'))) AND " +
-           "(:description IS NULL OR LOWER(i.description) LIKE LOWER(CONCAT('%', :description, '%'))) AND " +
+           "(:invoiceNumber = '' OR LOWER(i.invoiceNumber) LIKE LOWER(CONCAT('%', :invoiceNumber, '%'))) AND " +
+           "(:apartmentNumber = '' OR LOWER(i.apartmentNumber) LIKE LOWER(CONCAT('%', :apartmentNumber, '%'))) AND " +
+           "(:residentName = '' OR LOWER(i.residentName) LIKE LOWER(CONCAT('%', :residentName, '%'))) AND " +
+           "(:description = '' OR LOWER(i.description) LIKE LOWER(CONCAT('%', :description, '%'))) AND " +
            "(:minAmount IS NULL OR i.totalAmount >= :minAmount) AND " +
            "(:maxAmount IS NULL OR i.totalAmount <= :maxAmount) AND " +
            "(:fromDueDate IS NULL OR i.dueDate >= :fromDueDate) AND " +

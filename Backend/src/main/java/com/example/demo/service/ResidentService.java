@@ -156,7 +156,8 @@ public class ResidentService {
             return new ArrayList<>(results);
         } else {
             // Logic AND
-            List<Resident> result = residentRepository.findByFilters(fullName, username);
+            List<Resident> result = residentRepository.findByFilters(
+                    fullName == null ? "" : fullName, username == null ? "" : username);
             
             if (apartments != null && !apartments.isEmpty()) {
                 result = result.stream()

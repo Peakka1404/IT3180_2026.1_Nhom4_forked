@@ -84,9 +84,10 @@ public interface ResidentRepository extends JpaRepository<Resident, Long> {
            "WHERE u.activation = :status")
     List<Resident> findByUserStatus(@Param("status") Boolean status);
     
+    // Truyền chuỗi rỗng (không truyền null) khi không lọc: PostgreSQL không suy được kiểu của tham số null
     @Query("SELECT DISTINCT r FROM Resident r LEFT JOIN User u ON r.id = u.residentId " +
-           "WHERE (:fullName IS NULL OR LOWER(r.fullName) LIKE LOWER(CONCAT('%', :fullName, '%'))) " +
-           "AND (:username IS NULL OR (u IS NOT NULL AND LOWER(u.name) LIKE LOWER(CONCAT('%', :username, '%'))))")
+           "WHERE (:fullName = '' OR LOWER(r.fullName) LIKE LOWER(CONCAT('%', :fullName, '%'))) " +
+           "AND (:username = '' OR (u IS NOT NULL AND LOWER(u.name) LIKE LOWER(CONCAT('%', :username, '%'))))")
     List<Resident> findByFilters(
         @Param("fullName") String fullName,
         @Param("username") String username
