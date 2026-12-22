@@ -1,5 +1,5 @@
 import json,re,urllib.request,urllib.error,http.cookiejar,time,sys,datetime
-"""Smoke test Sprint 1 (US01-US08, US12, US15, US21-US23).
+"""Smoke test Sprint 1 + 2 (US01-US08, US12, US15, US21-US23; endpoint Sprint 2 phải yêu cầu đăng nhập).
 
 Cách dùng (xem README):
   1. python scripts/smtp_stub.py mail.log        # SMTP giả, ghi email (chứa OTP) vào mail.log
@@ -29,9 +29,17 @@ def call(m,path,body=None,tok=None,cj=None,raw=False):
 def chk(name,cond,info=""):
     res.append((name,bool(cond))); print(("PASS" if cond else "FAIL"),name,"" if cond else "-> "+str(info)[:200])
 def otp_from_log(n=1):
-    time.sleep(1.5); s=open(LOG,encoding='utf-8').read()
-    ms=re.findall(r"\b(\d{6})\b",s.split("=====END=====")[-2] if "=====END=====" in s else "")
-    return ms[-1] if ms else None
+    # Mail OTP được gửi ở luồng nền: chờ tới khi thư mới xuất hiện trong log (tối đa ~15 giây)
+    before=otp_from_log.seen
+    for _ in range(30):
+        time.sleep(0.5)
+        s=open(LOG,encoding='utf-8').read()
+        if s.count("=====END=====")>before:
+            otp_from_log.seen=s.count("=====END=====")
+            ms=re.findall(r"\b(\d{6})\b",s.split("=====END=====")[-2])
+            return ms[-1] if ms else None
+    return None
+otp_from_log.seen=0
 def login(u,p):
     c,t=call("POST","/api/auth/login",{"name":u,"password":p}); return c,t
 fut=(datetime.date.today()+datetime.timedelta(days=30)).isoformat()
@@ -54,7 +62,13 @@ c,t=call("POST","/api/auth/verify-otp",{"otp":"000000" if otp!="000000" else "11
 c,t=call("POST","/api/auth/resend-otp",cj=cj); chk("US21 resend OTP",c==200,(c,t))
 otp=otp_from_log()
 c,t=call("POST","/api/auth/verify-otp",{"otp":otp},cj=cj); chk("US21 correct OTP -> account created",c==200,(c,t))
-c,res_tok=login("cudan1","Passw0rd!x"); chk("US21 new resident can login",c==200,(c,res_tok))
+c,t=login("cudan1","Passw0rd!x"); chk("US21 self-registered account waits for approval",c==403,(c,t))
+c,users=call("GET","/api/admin/users",tok=adm)
+users=users.get("content",users) if isinstance(users,dict) else users
+new_id=next((u.get("id") for u in users if u.get("name")=="cudan1"),None) if isinstance(users,list) else None
+chk("US23 pending account listed for admin",new_id is not None and any(u.get("pendingApproval") for u in users if u.get("name")=="cudan1"),str(users)[:200])
+c,t=call("POST",f"/api/admin/users/activate/{new_id}",tok=adm); chk("US23 admin approves new account",c==200,(c,t))
+c,res_tok=login("cudan1","Passw0rd!x"); chk("US21 approved resident can login",c==200,(c,res_tok))
 # expired/no-session OTP
 c,t=call("POST","/api/auth/verify-otp",{"otp":"123456"},cj={}); chk("US21 verify without session rejected",c==400,(c,t))
 # --- US22 change password
@@ -62,7 +76,7 @@ c,t=call("GET","/api/user/change-password",tok=res_tok); uid=t.get("userId") if 
 c,t=call("POST","/api/user/change-password",{"userId":str(uid),"oldPassword":"bad","newPassword":"Newpassw0rd!y"},res_tok); chk("US22 change pw wrong old rejected",c==400 and login("cudan1","Newpassw0rd!y")[0]!=200,(c,t))
 c,t=call("POST","/api/user/change-password",{"userId":str(uid),"oldPassword":"Passw0rd!x","newPassword":"Newpassw0rd!y"},res_tok); chk("US22 change password ok",login("cudan1","Newpassw0rd!y")[0]==200,(c,t))
 # forgot / reset
-open(LOG,'w').close()
+open(LOG,'w').close(); otp_from_log.seen=0
 c,t=call("POST","/api/auth/forgot-password",{"username":"cudan1"}); chk("US22 forgot-password sends OTP",c==200,(c,t))
 otp=otp_from_log(); chk("US22 reset OTP captured",otp is not None,otp)
 c,t=call("POST","/api/auth/reset-password",{"username":"cudan1","email":"cudan1@test.local","otp":"999999" if otp!="999999" else "888888","newPassword":"Resetpassw0rd!z"}); chk("US22 reset with wrong OTP rejected",c==400,(c,t))
@@ -100,7 +114,7 @@ c,t=call("GET","/api/apartments/filter?floors=1&minArea=50&status=OCCUPIED&type=
 c,t=call("GET","/api/admin/apartment-list/residents/%d"%apts["A0101"]["id"],tok=adm); chk("US03 residents of apartment",c==200 and len(t)>=1,(c,str(t)[:120]))
 c,t=call("GET","/api/apartments/floors",tok=adm); chk("US03 floors list",c==200,(c,t))
 # US05
-c,t=call("GET","/api/fee-units",tok=adm); chk("US05 get fee units (no parking fields)",c==200 and "carParkingFeeByHour" not in t and t.get("electricityFeePerKWh")==3500,(c,t))
+c,t=call("GET","/api/fee-units",tok=adm); chk("US05 get fee units (incl. parking)",c==200 and "carParkingFeeByMonth" in t and t.get("electricityFeePerKWh")==3500,(c,t))
 fee=dict(t); fee["electricityFeePerKWh"]=4000; fee["waterFeePerM3"]=20000
 c,t=call("POST","/api/fee-units",fee,adm); chk("US05 save fee units",c==200 and t.get("electricityFeePerKWh")==4000,(c,t))
 c,t=call("POST","/api/fee-units",{**fee,"waterFeePerM3":-1},adm); chk("US05 negative fee rejected",c==400,(c,t))
@@ -167,11 +181,13 @@ c,t=call("GET","/api/admin/export/resident-contributions",tok=adm,raw=True); chk
 c,t=call("GET","/api/export/users",tok=adm,raw=True); chk("US23 export users xlsx",c==200 and t[:2]==b"PK",(c,t[:20]))
 # resident contribution flow (resident contributes)
 c,t=call("GET","/api/contributions/user/stats",tok=res_tok); print("   resident stats probe:",c)
-# removed endpoints must not 500
-for m,pth in [("GET","/api/invoices"),("GET","/api/qrcode/1"),("POST","/api/webhook/sepay"),("GET","/api/parking-rentals"),("GET","/api/complaints"),("GET","/api/notifications/check"),("GET","/api/admin/notifications"),("GET","/api/admin/export/bills"),("GET","/api/admin/export/invoices")]:
-    c1,_=call(m,pth,{} if m=="POST" else None,tok=adm)
-    c2,_=call(m,pth,{} if m=="POST" else None)
-    chk(f"REMOVED {m} {pth} admin={c1} anon={c2} (no 500)",c1 in (404,405) and c2 in (401,403,404),(c1,c2))
+# Sprint 2 endpoints: admin dùng được, người chưa đăng nhập bị chặn, không lỗi 500
+for m,pth in [("GET","/api/invoices/admin"),("GET","/api/notifications/check"),("GET","/api/admin/notifications/manual"),("GET","/api/admin/export/bills"),("GET","/api/admin/export/invoices"),("GET","/api/complaints/all")]:
+    c1,_=call(m,pth,tok=adm,raw=True)
+    c2,_=call(m,pth,raw=True)
+    chk(f"SPRINT2 {m} {pth} admin={c1} anon={c2}",c1==200 and c2 in (401,403),(c1,c2))
+# Webhook SePay: thiếu khóa API thì bị từ chối (401), không lỗi 500
+c,t=call("POST","/api/webhook/sepay",{"transferType":"in"}); chk("US11 SePay webhook without API key rejected",c==401,(c,t))
 
 print("TOTAL",len(res),"FAILED",[n for n,ok in res if not ok])
 
