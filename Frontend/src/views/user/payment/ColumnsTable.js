@@ -436,6 +436,11 @@ import { billTypeLabel } from 'utils/billType';
             isOpen={isOpen}
             onClose={onClose}
             id={selectedBillId}
+            onPaid={(paidId) => {
+              const markPaid = (rows) => rows.map((r) => (r.id === paidId ? { ...r, status: 'PAID' } : r));
+              setData(markPaid);
+              setOriginalData(markPaid);
+            }}
             />
   
         <Modal isOpen={contentDisclosure.isOpen} onClose={contentDisclosure.onClose} size="2xl">

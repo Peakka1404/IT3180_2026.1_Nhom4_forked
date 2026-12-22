@@ -346,10 +346,18 @@ const UserInvoice = () => {
   const showPaymentQr = async (invoice) => {
     setIsLoading(true);
     try {
+      // Lấy QR mới từ backend (theo tài khoản SePay đang cấu hình), không dùng bản đã lưu
+      let qrCode = invoice.qrCodeUrl;
+      try {
+        const res = await api.get(`/qrcode/invoice/${invoice.id}`);
+        qrCode = res.data?.qrCodeUrl || qrCode;
+      } catch (e) {
+        // giữ QR đã lưu nếu không lấy được
+      }
       setPaymentQrCode({
         invoiceId: invoice.id,
         invoiceNumber: invoice.invoiceNumber,
-        qrCode: invoice.qrCodeUrl
+        qrCode
       });
       onQrOpen();
     } catch (error) {

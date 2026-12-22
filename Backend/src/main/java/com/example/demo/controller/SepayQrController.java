@@ -50,6 +50,9 @@ public class SepayQrController {
                     return ResponseEntity.status(403).build();
                 }
                 String qrCodeUrl = sepayQrService.generateQrCodeUrl(bill, false);
+                // Lưu mã tham chiếu và QR để webhook SePay đối soát được
+                bill.setQrCodeUrl(qrCodeUrl);
+                billService.save(bill);
                 return ResponseEntity.ok().body(new QrCodeResponse(qrCodeUrl, bill.getPaymentReferenceCode()));
             })
             .orElse(ResponseEntity.notFound().build());
@@ -63,6 +66,9 @@ public class SepayQrController {
                     return ResponseEntity.status(403).build();
                 }
                 String qrCodeUrl = sepayQrService.generateQrCodeUrl(bill, true);
+                // Lưu mã tham chiếu và QR để webhook SePay đối soát được
+                bill.setQrCodeUrl(qrCodeUrl);
+                billService.save(bill);
                 return ResponseEntity.ok().body(new QrCodeResponse(qrCodeUrl, bill.getPaymentReferenceCode()));
             })
             .orElse(ResponseEntity.notFound().build());
@@ -76,6 +82,9 @@ public class SepayQrController {
                     return ResponseEntity.status(403).build();
                 }
                 String qrCodeUrl = sepayQrService.generateQrCodeUrl(invoice, true);
+                // Lưu mã tham chiếu và QR để webhook SePay đối soát được
+                invoice.setQrCodeUrl(qrCodeUrl);
+                invoiceService.save(invoice);
                 return ResponseEntity.ok().body(new QrCodeResponse(qrCodeUrl, invoice.getPaymentReferenceCode()));
             })
             .orElse(ResponseEntity.notFound().build());
@@ -89,6 +98,9 @@ public class SepayQrController {
                     return ResponseEntity.status(403).build();
                 }
                 String qrCodeUrl = sepayQrService.generateQrCodeUrl(invoice, false);
+                // Lưu mã tham chiếu và QR để webhook SePay đối soát được
+                invoice.setQrCodeUrl(qrCodeUrl);
+                invoiceService.save(invoice);
                 return ResponseEntity.ok().body(new QrCodeResponse(qrCodeUrl, invoice.getPaymentReferenceCode()));
             })
             .orElse(ResponseEntity.notFound().build());

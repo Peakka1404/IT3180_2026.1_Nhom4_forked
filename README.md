@@ -111,6 +111,9 @@ Cả hai tự deploy lại mỗi khi có commit mới trên nhánh đang theo d�
 | Render | `GOOGLE_CLIENT_ID` | Đăng nhập Google; thêm địa chỉ Vercel vào Authorized JavaScript origins |
 | Render | `CORS_ALLOWED_ORIGINS` | Các địa chỉ frontend được gọi API, cách nhau bởi dấu phẩy |
 | Render | `JWT_SECRET`, `SEED_DEMO_ACCOUNTS=false` | `JWT_SECRET` do Render tự sinh |
+| Render | `SEPAY_API_TOKEN`, `SEPAY_ACCOUNT_NUMBER`, `SEPAY_ACCOUNT_NAME`, `SEPAY_ACCOUNT_BANK` | Tài khoản nhận tiền và khóa xác thực webhook SePay |
+
+**Thanh toán SePay:** trong trang quản trị SePay, mục Webhooks, thêm webhook với địa chỉ `https://bluemoon-se04-backend.onrender.com/api/webhook/sepay`, kiểu chứng thực **API Key** và dùng đúng giá trị `SEPAY_API_TOKEN`. Khi cư dân chuyển khoản bằng mã QR (nội dung có mã `RF…` hoặc `INV…`), SePay gọi webhook; backend chỉ ghi nhận khi khớp mã và số tiền, giao dịch gửi lại không bị ghi trùng.
 
 Gói miễn phí của Render tạm dừng dịch vụ khi không dùng, nên lần truy cập đầu tiên có thể mất khoảng một phút.
 

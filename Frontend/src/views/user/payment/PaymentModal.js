@@ -14,6 +14,7 @@ import {
   Image,
   Spinner,
   IconButton,
+  useToast,
 } from '@chakra-ui/react';
 import { useState, useEffect } from 'react';
 import { CopyIcon } from '@chakra-ui/icons';
@@ -21,8 +22,9 @@ import axios from 'axios';
 import { useLanguage } from 'contexts/LanguageContext';
 import { billTypeLabel } from 'utils/billType';
 
-const PaymentModal = ({ isOpen, onClose, id }) => {
+const PaymentModal = ({ isOpen, onClose, id, onPaid }) => {
   const { tr } = useLanguage();
+  const toast = useToast();
   const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
   const textColor = useColorModeValue('secondaryGray.900', 'white');
   const [qrData, setQrData] = useState({ qrCodeUrl: '', referenceCode: '' });
@@ -73,6 +75,36 @@ const PaymentModal = ({ isOpen, onClose, id }) => {
     if (!isOpen || !id) return;
     fetchQrCode();
   }, [isOpen, id]);
+
+  // Chờ SePay báo tiền về: kiểm tra trạng thái khoản thu mỗi 5 giây khi cửa sổ đang mở
+  useEffect(() => {
+    if (!isOpen || !id || !billData || billData.status === 'PAID') return undefined;
+    const timer = setInterval(async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const res = await axios.get(`${API_BASE_URL}/api/bills/${id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.data?.status === 'PAID') {
+          clearInterval(timer);
+          setBillData(res.data);
+          toast({
+            title: tr('Thanh toán thành công!', 'Payment received!'),
+            description: tr('Hệ thống đã nhận được tiền cho khoản thu này.', 'The payment for this bill has been received.'),
+            status: 'success',
+            duration: 4000,
+            isClosable: true,
+          });
+          if (onPaid) onPaid(id);
+          onClose();
+        }
+      } catch (e) {
+        // Bỏ qua lỗi mạng tạm thời, lần sau thử lại
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, id, billData]);
 
   const handleDownload = () => {
     const link = document.createElement('a');
@@ -165,6 +197,9 @@ const PaymentModal = ({ isOpen, onClose, id }) => {
                           mb="8px"
                         >
                           {tr('Mã tham chiếu:', 'Reference Code:')} {qrData.referenceCode}
+                        </Text>
+                        <Text fontSize="xs" color="gray.500" mb="8px">
+                          {tr('Cửa sổ sẽ tự cập nhật khi hệ thống nhận được tiền.', 'This window updates automatically once the payment arrives.')}
                         </Text>
                         <Text
                           fontSize="sm"
