@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Arrays;
@@ -23,8 +24,8 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/apartments")
 public class ApartmentAPIController {
 
-//    @Autowired
-//    private ApartmentRepository apartmentRepository;
+    @Autowired
+    private ApartmentRepository apartmentRepository;
 
     @Autowired
     private ApartmentService apartmentService;
@@ -34,7 +35,29 @@ public class ApartmentAPIController {
     @GetMapping("/list")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public List<Map<String, Object>> getAllApartments() {
-        return toDtos(apartmentService.getAllApartments());
+        // Một truy vấn cho toàn bộ danh sách (NFR-001): mỗi dòng là một cặp căn hộ – cư dân
+        Map<Long, Map<String, Object>> byId = new LinkedHashMap<>();
+        Map<Long, List<String>> names = new HashMap<>();
+        for (Object[] row : apartmentRepository.findAllListRows()) {
+            Long id = (Long) row[0];
+            byId.computeIfAbsent(id, k -> {
+                Map<String, Object> dto = new HashMap<>();
+                dto.put("id", id);
+                dto.put("apartmentNumber", row[1]);
+                dto.put("roomNumber", row[2]);
+                dto.put("floor", row[3]);
+                dto.put("area", row[4]);
+                dto.put("status", row[5] == null ? null : ((Enum<?>) row[5]).name());
+                dto.put("type", row[6] == null ? null : ((Enum<?>) row[6]).name());
+                return dto;
+            });
+            List<String> list = names.computeIfAbsent(id, k -> new ArrayList<>());
+            if (row[7] != null) {
+                list.add((String) row[7]);
+            }
+        }
+        byId.forEach((id, dto) -> dto.put("residentName", String.join(", ", names.get(id))));
+        return new ArrayList<>(byId.values());
     }
 
     @GetMapping("/filter")

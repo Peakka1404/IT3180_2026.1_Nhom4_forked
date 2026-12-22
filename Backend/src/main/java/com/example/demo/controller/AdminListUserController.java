@@ -35,6 +35,9 @@ public class AdminListUserController {
     @Autowired
     private ApartmentService apartmentService;
 
+    @Autowired
+    private com.example.demo.repository.UserRepository userRepository;
+
     private boolean isCurrentUserSuperAdmin() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String currentUsername = authentication.getName();
@@ -49,43 +52,39 @@ public class AdminListUserController {
 
     @GetMapping
     public ResponseEntity<List<Map<String, Object>>> getAllUsers() {
-        List<User> users = userService.allUsers();
         User currentUser = getCurrentUser();
         boolean isSuperAdmin = isCurrentUserSuperAdmin();
 
-        // Nạp toàn bộ cư dân liên quan bằng một truy vấn (tránh N+1, NFR-001)
-        List<Long> residentIds = users.stream().map(User::getResidentId)
-                .filter(java.util.Objects::nonNull).distinct().collect(Collectors.toList());
-        Map<Long, Resident> residents = residentService.findAllById(residentIds).stream()
-                .collect(Collectors.toMap(Resident::getId, r -> r, (a, b) -> a));
-
-        List<Map<String, Object>> result = users.stream().map(user -> {
-            Map<String, Object> item = new HashMap<>();
-            item.put("id", user.getId());
-            item.put("name", user.getName());
-            item.put("role", user.getRole());
-            item.put("activation", user.isActivation());
-            item.put("pendingApproval", user.isAwaitingApproval());
-
-            boolean canEdit = (isSuperAdmin || !"ADMIN".equals(user.getRole())) &&
-                              !user.getId().equals(currentUser.getId());
-            item.put("canEdit", canEdit);
-
-            if (user.getResidentId() != null) {
-                Resident resident = residents.get(user.getResidentId());
-                if (resident != null) {
-                    item.put("fullName", resident.getFullName());
-                    item.put("apartmentNumbers", resident.getApartmentNumbers());
-                    item.put("email", resident.getEmail());
-                    item.put("phone", resident.getPhone());
-                    item.put("age", resident.getAge());
-                    item.put("status", resident.getStatus());
+        // Một truy vấn cho toàn bộ danh sách (NFR-001): mỗi dòng là một cặp tài khoản – số căn hộ
+        Map<Long, Map<String, Object>> byId = new LinkedHashMap<>();
+        for (Object[] row : userRepository.findAllListRows()) {
+            Long id = (Long) row[0];
+            Map<String, Object> item = byId.computeIfAbsent(id, k -> {
+                Map<String, Object> m = new HashMap<>();
+                String role = (String) row[2];
+                m.put("id", id);
+                m.put("name", row[1]);
+                m.put("role", role);
+                m.put("activation", row[3]);
+                m.put("pendingApproval", Boolean.TRUE.equals(row[4]));
+                m.put("canEdit", (isSuperAdmin || !"ADMIN".equals(role)) && !id.equals(currentUser.getId()));
+                if (row[5] != null) { // có hồ sơ cư dân
+                    m.put("fullName", row[5]);
+                    m.put("email", row[6]);
+                    m.put("phone", row[7]);
+                    m.put("age", row[8]);
+                    m.put("status", row[9]);
+                    m.put("apartmentNumbers", new LinkedHashSet<String>());
                 }
+                return m;
+            });
+            if (row[10] != null && item.get("apartmentNumbers") instanceof Set<?>) {
+                @SuppressWarnings("unchecked")
+                Set<String> apartments = (Set<String>) item.get("apartmentNumbers");
+                apartments.add((String) row[10]);
             }
-
-            return item;
-        }).collect(Collectors.toList());
-
+        }
+        List<Map<String, Object>> result = new ArrayList<>(byId.values());
         return ResponseEntity.ok(result);
     }
 

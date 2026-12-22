@@ -1,18 +1,14 @@
 package com.example.demo.controller;
 
 import com.example.demo.entity.Bill;
-import com.example.demo.entity.Notification;
 import com.example.demo.entity.ParkingLot;
 import com.example.demo.entity.ParkingRental;
 import com.example.demo.enums.BillStatus;
 import com.example.demo.enums.BillType;
 import com.example.demo.enums.ParkingLotStatus;
 import com.example.demo.repository.BillRepository;
-import com.example.demo.repository.NotificationRepository;
 import com.example.demo.repository.ParkingLotRepository;
 import com.example.demo.repository.ParkingRentalRepository;
-import com.example.demo.repository.ResidentRepository;
-import com.example.demo.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -21,9 +17,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -36,9 +32,6 @@ class ParkingAndPaymentNoticeTest {
     @Autowired private ParkingLotRepository parkingLotRepository;
     @Autowired private ParkingRentalRepository parkingRentalRepository;
     @Autowired private BillRepository billRepository;
-    @Autowired private NotificationRepository notificationRepository;
-    @Autowired private UserRepository userRepository;
-    @Autowired private ResidentRepository residentRepository;
 
     private String login(String name, String password) throws Exception {
         return "Bearer " + mockMvc.perform(post("/api/auth/login")
@@ -106,10 +99,10 @@ class ParkingAndPaymentNoticeTest {
                         .header("Authorization", login("admin", "1234567890")))
                 .andExpect(status().isOk());
 
-        Long residentId = userRepository.findByName("cudan01").getResidentId();
-        List<Notification> notes = notificationRepository.findByResidentOrderByCreatedAtDesc(
-                residentRepository.findById(residentId).orElseThrow());
-        assertThat(notes).anyMatch(n -> n.getMessage().startsWith("Thanh toán thành công!")
-                && n.getMessage().contains("123.000"));
+        // Đọc thông báo đúng như cư dân nhìn thấy trên hệ thống
+        String body = mockMvc.perform(get("/api/notifications/check")
+                        .header("Authorization", login("cudan01", "Cudan01@123")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(body).contains("Thanh toán thành công!").contains("123.000");
     }
 }

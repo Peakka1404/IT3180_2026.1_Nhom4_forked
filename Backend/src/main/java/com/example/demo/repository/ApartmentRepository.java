@@ -3,6 +3,7 @@ import com.example.demo.entity.Apartment;
 import com.example.demo.enums.ApartmentStatus;
 import com.example.demo.enums.ApartmentType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,6 +14,14 @@ import java.util.Optional;
 
 @Repository
 public interface ApartmentRepository extends JpaRepository<Apartment, Long>, JpaSpecificationExecutor<Apartment> {
+
+    /**
+     * Danh sách căn hộ kèm tên cư dân trong MỘT truy vấn (NFR-001).
+     * Mỗi dòng: id, apartmentNumber, roomNumber, floor, area, status, type, fullName của một cư dân (có thể null).
+     */
+    @Query("SELECT a.id, a.apartmentNumber, a.roomNumber, a.floor, a.area, a.status, a.type, r.fullName "
+            + "FROM Apartment a LEFT JOIN a.residentIds rid LEFT JOIN Resident r ON r.id = rid ORDER BY a.id")
+    List<Object[]> findAllListRows();
     boolean existsByApartmentNumber(String apartmentNumber);
     @Query("SELECT a FROM Apartment a WHERE a.apartmentNumber = :apartmentNumber")
     Apartment findByApartmentNumber(@Param("apartmentNumber") String apartmentNumber);
