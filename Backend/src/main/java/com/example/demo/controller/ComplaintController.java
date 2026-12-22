@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.repository.ComplaintRepository;
+import com.example.demo.security.CurrentUserAccess;
 import com.example.demo.entity.Complaint;
 import com.example.demo.entity.Resident;
 import com.example.demo.entity.User;
@@ -29,6 +31,12 @@ public class ComplaintController {
     private ResidentService residentService;
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private CurrentUserAccess access;
+
+    @Autowired
+    private ComplaintRepository complaintRepository;
 
     // Gửi complaint (resident)
     @PostMapping("/send")
@@ -83,10 +91,23 @@ public class ComplaintController {
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<?> deleteComplaint(@PathVariable Long id) {
+    public ResponseEntity<?> deleteComplaint(@PathVariable Long id, Principal principal) {
+        Complaint complaint = complaintRepository.findById(id).orElse(null);
+        if (complaint == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Không tìm thấy phản ánh");
+        }
+        if (!access.isAdmin()) {
+            User user = userService.findByName(principal.getName());
+            Long ownerId = complaint.getResident() == null ? null : complaint.getResident().getId();
+            if (user == null || ownerId == null || !ownerId.equals(user.getResidentId())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Bạn chỉ được xóa phản ánh của mình");
+            }
+        }
         try {
             complaintService.deleteComplaintById(id);
             return ResponseEntity.ok("Complaint deleted successfully");
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Chỉ xóa được phản ánh đang chờ xử lý");
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error deleting complaint");
         }

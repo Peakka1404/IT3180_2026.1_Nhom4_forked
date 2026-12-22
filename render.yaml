@@ -1,0 +1,35 @@
+# Render Blueprint: backend BlueMoon SE04 (Spring Boot, Docker) dùng database PostgreSQL trên Aiven.
+# Các giá trị bí mật (sync: false) được nhập trên giao diện Render khi tạo Blueprint, không lưu trong repo.
+services:
+  - type: web
+    name: bluemoon-se04-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: Backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/auth/google/client-id
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SEED_DEMO_ACCOUNTS
+        value: "false"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: BlueMoon SE04
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=75

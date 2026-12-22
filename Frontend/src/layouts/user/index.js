@@ -129,7 +129,7 @@ export default function Dashboard(props) {
               <Box>
                 <Navbar
                   onOpen={onOpen}
-                  logoText={'Horizon UI Dashboard PRO'}
+                  logoText={'BlueMoon SE04'}
                   brandText={getActiveRoute(userRoutes)}
                   secondary={getActiveNavbar(userRoutes)}
                   message={getActiveNavbarText(userRoutes)}

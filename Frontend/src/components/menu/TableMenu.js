@@ -17,9 +17,11 @@ import {
   MdOutlineMoreHoriz,
   MdOutlineLightbulb,
 } from "react-icons/md";
+import { useLanguage } from "contexts/LanguageContext";
 
 export default function Banner(props) {
   const { ...rest } = props;
+  const { tr } = useLanguage();
 
   const textColor = useColorModeValue("secondaryGray.500", "white");
   const textHover = useColorModeValue(
@@ -92,7 +94,7 @@ export default function Banner(props) {
           <Flex align='center'>
             <Icon as={MdOutlineLightbulb} h='16px' w='16px' me='8px' />
             <Text fontSize='sm' fontWeight='400'>
-              Excel File
+              {tr("Tệp Excel", "Excel File")}
             </Text>
           </Flex>
         </MenuItem>
@@ -112,7 +114,7 @@ export default function Banner(props) {
           <Flex align='center'>
             <Icon as={MdOutlineLightbulb} h='16px' w='16px' me='8px' />
             <Text fontSize='sm' fontWeight='400'>
-              PDF File
+              {tr("Tệp PDF", "PDF File")}
             </Text>
           </Flex>
         </MenuItem>
@@ -132,7 +134,7 @@ export default function Banner(props) {
           <Flex align='center'>
             <Icon as={MdOutlineLightbulb} h='16px' w='16px' me='8px' />
             <Text fontSize='sm' fontWeight='400'>
-              CSV File
+              {tr("Tệp CSV", "CSV File")}
             </Text>
           </Flex>
         </MenuItem>
@@ -151,7 +153,7 @@ export default function Banner(props) {
           <Flex align='center'>
             <Icon as={MdOutlineLightbulb} h='16px' w='16px' me='8px' />
             <Text fontSize='sm' fontWeight='400'>
-              JSON File
+              {tr("Tệp JSON", "JSON File")}
             </Text>
           </Flex>
         </MenuItem>

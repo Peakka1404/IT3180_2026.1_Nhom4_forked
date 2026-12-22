@@ -42,7 +42,7 @@ export default function Footer() {
           <Link
             mx='3px'
             color={textColor}
-            href='https://www.simmmple.com?ref=horizon-chakra-free'
+            href='https://github.com/khanhngcbn/IT3180_2026.1_Nhom4'
             target='_blank'
             fontWeight='700'>
             {t('footer.team')}
@@ -58,7 +58,7 @@ export default function Footer() {
           <Link
             fontWeight='500'
             color={linkColor}
-            href='mailto:hello@simmmple.com?ref=horizon-chakra-free'>
+            href='https://github.com/khanhngcbn/IT3180_2026.1_Nhom4/issues'>
             {t('footer.support')}
           </Link>
         </ListItem>
@@ -70,7 +70,7 @@ export default function Footer() {
           <Link
             fontWeight='500'
             color={linkColor}
-            href='https://www.simmmple.com/licenses?ref=horizon-chakra-free'>
+            href='https://github.com/khanhngcbn/IT3180_2026.1_Nhom4#readme'>
             {t('footer.license')}
           </Link>
         </ListItem>
@@ -82,16 +82,8 @@ export default function Footer() {
           <Link
             fontWeight='500'
             color={linkColor}
-            href='https://simmmple.com/terms-of-service?ref=horizon-chakra-free'>
+            href='https://github.com/khanhngcbn/IT3180_2026.1_Nhom4'>
             {t('footer.terms')}
-          </Link>
-        </ListItem>
-        <ListItem>
-          <Link
-            fontWeight='500'
-            color={linkColor}
-            href='https://www.blog.simmmple.com/?ref=horizon-chakra-free'>
-            {t('footer.blog')}
           </Link>
         </ListItem>
       </List>

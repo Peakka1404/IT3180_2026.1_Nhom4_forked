@@ -11,6 +11,22 @@
 - Tạo, sửa, xóa và tìm khoản thu theo căn hộ; tạo khoản thu điện, nước hàng loạt từ lượng tiêu thụ; xác nhận thanh toán tiền mặt. Cư dân chỉ xem được khoản thu của căn hộ mình.
 - Trang chủ hiển thị lịch sự kiện cộng đồng sắp tới (họp cư dân, dọn dẹp, ngày hội, họp ban quản trị), tính theo ngày hiện tại.
 - Quản lý loại và đợt đóng góp (mục tiêu số tiền, thời gian), đóng, hủy, mở lại đợt, tạo khoản đóng góp cho toàn bộ căn hộ và xuất Excel; cư dân xem và đăng ký đóng góp.
+- Gộp khoản chưa thanh toán thành hóa đơn tổng hợp, tải Word/PDF; thanh toán bằng mã QR SePay và đối soát tự động qua webhook.
+- Cư dân thuê chỗ đỗ xe; hệ thống tự tạo khoản phí gửi xe theo đơn giá tháng và gửi thông báo kèm liên kết thanh toán.
+- Thông báo cho cư dân (gửi tay hoặc tự động khi có khoản thu, thanh toán, phản ánh được xử lý); bấm vào thông báo mở đúng khoản cần xử lý.
+- Cư dân gửi và theo dõi phản ánh; ban quản lý cập nhật trạng thái xử lý.
+- Đăng nhập bằng Google; tài khoản cư dân tự đăng ký phải được ban quản lý duyệt trước khi dùng. Giao diện có tiếng Việt và tiếng Anh.
+
+## Cấu trúc thư mục
+
+| Thư mục | Nội dung |
+|---|---|
+| `Backend/` | Spring Boot (Java 17): `controller`, `service`, `repository`, `entity`, `dto`, `security`, `config`; test trong `src/test` |
+| `Backend/scripts/` | Công cụ chạy thử cục bộ (SMTP giả để nhận OTP) |
+| `Frontend/` | React + Chakra UI: trang trong `src/views` (`admin`, `user`, `auth`), thành phần dùng chung trong `src/components`, tiện ích trong `src/utils`, bản dịch trong `src/i18n` |
+| `docs/diagram/` | Sơ đồ UML và ERD (PlantUML) |
+| `docs/qa/` | Kế hoạch, test case, kết quả và báo cáo kiểm thử |
+| `render.yaml`, `Frontend/vercel.json` | Cấu hình triển khai backend (Render) và frontend (Vercel) |
 
 ## Cài đặt và chạy
 
@@ -54,7 +70,7 @@ Lần chạy đầu, backend tự tạo bảng và các tài khoản dưới đ�
 
 | Vai trò | Tên đăng nhập | Mật khẩu ban đầu | Họ tên | Căn hộ | Ghi chú |
 |---|---|---|---|---|---|
-| Ban quản lý (`ADMIN`) | `admin` | `1234567890` | Admin User | – | Super admin, khóa được cả tài khoản `ADMIN` khác |
+| Ban quản lý (`ADMIN`) | `admin` | `1234567890` | Nguyễn Đình Nam Khánh | – | Super admin, khóa được cả tài khoản `ADMIN` khác |
 | Kế toán (`ADMIN`) | `ketoan` | `Ketoan@123` | Nguyễn Văn A | – | Quyền quản trị, không khóa được tài khoản `ADMIN` khác |
 | Cư dân (`USER`) | `cudan01` | `Cudan01@123` | Phạm Văn B | `A0012` | Thường trú |
 | Cư dân (`USER`) | `cudan02` | `Cudan02@123` | Nguyễn Thị C | `A0023`, `A0024` | Tạm trú, ở hai căn hộ |
@@ -79,6 +95,25 @@ docker compose up -d
 
 Lệnh `down -v` xóa toàn bộ dữ liệu trong volume. Lần chạy backend tiếp theo sẽ tạo lại bảng, 50 căn hộ mẫu và các tài khoản mẫu.
 
+## Triển khai
+
+- **Frontend:** Vercel, project `bluemoon-se04` (thư mục gốc `Frontend`, cấu hình trong `Frontend/vercel.json`) – https://bluemoon-se04.vercel.app
+- **Backend:** Render, dịch vụ `bluemoon-se04-backend` tạo từ `render.yaml` (Docker, thư mục `Backend`) – https://bluemoon-se04-backend.onrender.com
+- **Database:** PostgreSQL trên Aiven.
+
+Cả hai tự deploy lại mỗi khi có commit mới trên nhánh đang theo dõi. Biến môi trường:
+
+| Nơi | Biến | Ghi chú |
+|---|---|---|
+| Vercel | `REACT_APP_API_BASE_URL` | Địa chỉ backend trên Render |
+| Render | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Kết nối Aiven; mật khẩu chỉ nhập trên Render |
+| Render | `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_NAME` | Gmail gửi OTP (mật khẩu ứng dụng) |
+| Render | `GOOGLE_CLIENT_ID` | Đăng nhập Google; thêm địa chỉ Vercel vào Authorized JavaScript origins |
+| Render | `CORS_ALLOWED_ORIGINS` | Các địa chỉ frontend được gọi API, cách nhau bởi dấu phẩy |
+| Render | `JWT_SECRET`, `SEED_DEMO_ACCOUNTS=false` | `JWT_SECRET` do Render tự sinh |
+
+Gói miễn phí của Render tạm dừng dịch vụ khi không dùng, nên lần truy cập đầu tiên có thể mất khoảng một phút.
+
 ## Cấu hình kết nối
 
 Backend đọc cấu hình từ biến môi trường, mặc định trỏ tới PostgreSQL trong Docker tại `localhost:5432`, database `chungcu_db`.
@@ -92,6 +127,8 @@ Backend đọc cấu hình từ biến môi trường, mặc định trỏ tới
 | `MAIL_PASSWORD` | ✅ | – | App Password của Gmail (không dùng mật khẩu Gmail thường) |
 | `JWT_SECRET` | ✅ | – | Chuỗi Base64 dài ít nhất 32 byte, dùng để ký JWT |
 | `SEED_DEMO_ACCOUNTS` | | `true` | `false` để không tạo [tài khoản mẫu](#tài-khoản-mẫu) khi khởi động |
+| `MAIL_FROM_NAME` | | `BlueMoon SE04` | Tên người gửi hiển thị trong hộp thư người nhận (địa chỉ gửi vẫn là `MAIL_USERNAME`) |
+| `GOOGLE_CLIENT_ID` | | – | OAuth Client ID của Google để bật nút **Đăng nhập với Google**; để trống thì nút bị vô hiệu hóa |
 
 ```powershell
 $env:DB_URL = 'jdbc:postgresql://localhost:5432/chungcu_db'
@@ -99,7 +136,24 @@ $env:DB_USERNAME = 'postgres'
 $env:DB_PASSWORD = 'mat-khau-cua-ban'
 ```
 
-Spring Boot không tự đọc file `.env`. File mẫu `Backend/.env.example` liệt kê đủ các biến; có thể giữ cấu hình thật trong `Backend/src/main/resources/application-local.properties` (đã được `.gitignore`) và chạy `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"`. Đổi `JWT_SECRET` làm mọi phiên đăng nhập hiện có mất hiệu lực.
+### Gửi OTP bằng Gmail
+
+OTP và các email khác được gửi qua Gmail SMTP từ địa chỉ `MAIL_USERNAME`, hiển thị tên người gửi **BlueMoon SE04** và tiêu đề dạng "[BlueMoon SE04] Mã xác minh OTP".
+
+1. Bật **Xác minh 2 bước** cho tài khoản Gmail dùng để gửi.
+2. Vào https://myaccount.google.com/apppasswords, tạo App Password (đặt tên ví dụ `BlueMoon SE04`), nhận chuỗi 16 ký tự.
+3. Đặt `MAIL_USERNAME` là địa chỉ Gmail đó và `MAIL_PASSWORD` là App Password vừa tạo (không dùng mật khẩu Gmail thường). Đổi tên người gửi bằng `MAIL_FROM_NAME` nếu cần.
+
+### Đăng nhập bằng Google
+
+Nút **Đăng nhập với Google** đăng nhập vào tài khoản BlueMoon **đã có** và có cùng email với tài khoản Google; hệ thống không tự tạo tài khoản mới. Ở màn Đăng ký, nút Google chỉ điền sẵn email và họ tên.
+
+1. Vào https://console.cloud.google.com, tạo project (ví dụ `BlueMoon SE04`).
+2. **APIs & Services → OAuth consent screen**: chọn External, đặt tên ứng dụng `BlueMoon SE04`, thêm email của nhóm vào **Test users**.
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID**, loại **Web application**; ở **Authorized JavaScript origins** thêm `http://localhost:3000` (và địa chỉ frontend khi triển khai thật).
+4. Đặt `GOOGLE_CLIENT_ID` bằng Client ID vừa tạo rồi khởi động lại backend. Frontend tự lấy Client ID từ backend, không cần cấu hình thêm.
+
+Khi chạy từ thư mục `Backend`, backend tự đọc file `Backend/.env` (đã được `.gitignore`; biến môi trường cùng tên được ưu tiên). Sao chép `Backend/.env.example` thành `Backend/.env` rồi điền giá trị thật; cũng có thể giữ cấu hình trong `Backend/src/main/resources/application-local.properties` (đã được `.gitignore`) và chạy `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"`. Đổi `JWT_SECRET` làm mọi phiên đăng nhập hiện có mất hiệu lực.
 
 Để dùng PostgreSQL riêng thay cho Docker, tạo database `chungcu_db` trước, sau đó đặt `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` trong cùng cửa sổ PowerShell chạy backend. Backend chạy ở cổng `9090` (`server.port` trong `application.properties`).
 

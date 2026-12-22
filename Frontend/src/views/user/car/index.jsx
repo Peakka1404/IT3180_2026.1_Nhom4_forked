@@ -359,12 +359,13 @@ export default function ParkingBookingPage() {
           </Flex>
           <Flex
             direction="row"
-            gap="50px"
+            gap={{ base: "20px", xl: "50px" }}
             p="20px"
             borderRadius="20px"
             boxShadow={shadow}
             bg={layoutBg}
             maxW="100%"
+            overflowX="auto"
           >
             {columns.map((column, colIndex) => (
               <Flex key={colIndex} direction="column" gap="10px">

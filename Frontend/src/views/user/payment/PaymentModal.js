@@ -19,6 +19,7 @@ import { useState, useEffect } from 'react';
 import { CopyIcon } from '@chakra-ui/icons';
 import axios from 'axios';
 import { useLanguage } from 'contexts/LanguageContext';
+import { billTypeLabel } from 'utils/billType';
 
 const PaymentModal = ({ isOpen, onClose, id }) => {
   const { tr } = useLanguage();
@@ -28,6 +29,8 @@ const PaymentModal = ({ isOpen, onClose, id }) => {
   const [billData, setBillData] = useState(null);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  // Tài khoản nhận tiền lấy từ cấu hình SePay ở backend (không gõ cứng)
+  const [bank, setBank] = useState({ configured: false, bank: '', accountNumber: '', accountName: '' });
 
   const fetchQrCode = async () => {
     setIsLoading(true);
@@ -37,14 +40,18 @@ const PaymentModal = ({ isOpen, onClose, id }) => {
         throw new Error('Authentication failed: No token found!');
       }
 
-      const [qrResponse, billResponse] = await Promise.all([
+      const [qrResponse, billResponse, bankResponse] = await Promise.all([
         axios.get(`${API_BASE_URL}/api/qrcode/${id}`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
         axios.get(`${API_BASE_URL}/api/bills/${id}`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
+        axios.get(`${API_BASE_URL}/api/qrcode/bank-info`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }).catch(() => ({ data: { configured: false } })),
       ]);
+      setBank(bankResponse.data || { configured: false });
 
       setQrData({
         qrCodeUrl: qrResponse.data.qrCodeUrl || '',
@@ -121,7 +128,7 @@ const PaymentModal = ({ isOpen, onClose, id }) => {
                           {tr('Căn hộ:', 'Apartment:')} {billData.apartmentNumber}
                         </Text>
                         <Text fontSize="sm" color={textColor}>
-                          {tr('Loại phí:', 'Bill Type:')} {billData.billType}
+                          {tr('Loại phí:', 'Bill Type:')} {billTypeLabel(billData.billType, tr)}
                         </Text>
                         <Text fontSize="sm" color={textColor}>
                           {tr('Số tiền:', 'Amount:')} {billData.amount.toLocaleString()} ₫
@@ -134,7 +141,7 @@ const PaymentModal = ({ isOpen, onClose, id }) => {
                         </Text>
                       </Box>
                     )}
-                    {qrData.qrCodeUrl ? (
+                    {bank.configured && qrData.qrCodeUrl ? (
                       <Box>
                         <Image
                           src={qrData.qrCodeUrl}
@@ -181,24 +188,35 @@ const PaymentModal = ({ isOpen, onClose, id }) => {
                       >
                         {tr('Người dùng có thể chuyển khoản theo thông tin sau:', 'You can also transfer manually using the details below:')}
                       </Text>
-                      <Text fontSize="sm" color={textColor}>
-                        {tr('Ngân hàng:', 'Bank:')} MBBank
-                      </Text>
-                      <Flex align="center">
-                        <Text fontSize="sm" color={textColor}>
-                          {tr('Số tài khoản:', 'Account Number:')} 0353856748
+                      {bank.configured ? (
+                        <>
+                          <Text fontSize="sm" color={textColor}>
+                            {tr('Ngân hàng:', 'Bank:')} {bank.bank}
+                          </Text>
+                          <Flex align="center">
+                            <Text fontSize="sm" color={textColor}>
+                              {tr('Số tài khoản:', 'Account Number:')} {bank.accountNumber}
+                            </Text>
+                            <IconButton
+                              aria-label={tr('Sao chép số tài khoản', 'Copy account number')}
+                              icon={<CopyIcon />}
+                              size="xs"
+                              ml="8px"
+                              onClick={() => copyToClipboard(bank.accountNumber)}
+                            />
+                          </Flex>
+                          <Text fontSize="sm" color={textColor}>
+                            {tr('Chủ tài khoản:', 'Account Holder:')} {bank.accountName}
+                          </Text>
+                        </>
+                      ) : (
+                        <Text fontSize="sm" fontWeight="600" color="orange.500">
+                          {tr(
+                            'Ban quản lý chưa cấu hình tài khoản nhận tiền. Vui lòng nộp tại văn phòng Ban quản lý.',
+                            'The management board has not set up a receiving bank account yet. Please pay at the management office.'
+                          )}
                         </Text>
-                        <IconButton
-                          aria-label={tr('Sao chép số tài khoản', 'Copy account number')}
-                          icon={<CopyIcon />}
-                          size="xs"
-                          ml="8px"
-                          onClick={() => copyToClipboard('0353856748')}
-                        />
-                      </Flex>
-                      <Text fontSize="sm" color={textColor}>
-                        {tr('Chủ tài khoản:', 'Account Holder:')} NGUYEN TAN DUNG
-                      </Text>
+                      )}
                       <Flex align="center">
                         <Text fontSize="sm" color={textColor}>
                           {tr('Số tiền:', 'Amount:')} {billData?.amount.toLocaleString() || '50'} ₫

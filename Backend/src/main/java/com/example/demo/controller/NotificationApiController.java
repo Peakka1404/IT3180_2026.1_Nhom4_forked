@@ -47,6 +47,9 @@ public class NotificationApiController {
             notiData.put("message", n.getMessage());
             notiData.put("createdAt", n.getCreatedAt());
             notiData.put("read", n.isRead());
+            // Đường dẫn để giao diện mở đúng khoản cần xử lý khi bấm vào thông báo
+            notiData.put("linkHeader", n.getLinkHeader());
+            notiData.put("linkAPI", n.getLinkAPI());
 
             if (n.isRead()) {
                 readList.add(notiData);

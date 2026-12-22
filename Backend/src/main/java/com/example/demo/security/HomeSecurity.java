@@ -1,5 +1,6 @@
 package com.example.demo.security;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.context.annotation.Bean;
@@ -30,7 +31,7 @@ public class HomeSecurity {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**", "/user/**", "/error").permitAll()
                 .requestMatchers("/api/webhook/sepay").permitAll()
-                .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
+                .requestMatchers("/api/admin/**", "/admin/**").hasAuthority("ROLE_ADMIN")
                 .anyRequest().authenticated()
 
             )
@@ -40,12 +41,15 @@ public class HomeSecurity {
         return http.build();
     }
     
+    /** Các địa chỉ frontend được gọi API, cách nhau bởi dấu phẩy (biến môi trường CORS_ALLOWED_ORIGINS). */
+    @org.springframework.beans.factory.annotation.Value("${app.cors.allowed-origins}")
+    private String allowedOrigins;
+
     @Bean
     CorsConfigurationSource corsConfigurationSource() { // ✅ Khai báo corsConfigurationSource() ở đây
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("https://it-3180-2026-1-nhom4-forked.vercel.app",
-                "https://front-end-lyart-eight.vercel.app",
-                "http://localhost:3000", "http://192.168.2.4:3000", "http://103.255.238.9")); // ✅ Cho phép React truy cập
+        config.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim).filter(s -> !s.isEmpty()).toList()); // ✅ Cho phép React truy cập
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);

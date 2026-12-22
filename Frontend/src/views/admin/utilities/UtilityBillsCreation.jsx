@@ -38,6 +38,7 @@ import {
 import api from 'services/apiConfig';
 import { MdAdd, MdSave, MdRefresh, MdSearch, MdWaterDrop, MdElectricBolt, MdFilterAlt, MdCalculate } from 'react-icons/md';
 import { useLanguage } from 'contexts/LanguageContext';
+import { apartmentTypeLabel } from 'utils/billType';
 
 const UtilityBillsCreation = () => {
   const { tr } = useLanguage();
@@ -638,7 +639,7 @@ const UtilityBillsCreation = () => {
                             <Td>{apartment.apartmentNumber}</Td>
                             <Td>{apartment.floor}</Td>
                             <Td>{apartment.area} m²</Td>
-                            <Td>{apartment.type}</Td>
+                            <Td>{apartmentTypeLabel(apartment.type, tr)}</Td>
                             <Td>{apartment.residentName}</Td>
                             <Td>
                               <NumberInput 

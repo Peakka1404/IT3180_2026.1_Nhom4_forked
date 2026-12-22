@@ -54,11 +54,11 @@ const translations = {
     'navbar.guest': 'Người dùng',
 
     // Footer
-    'footer.rights': 'BlueMoon UI. Bảo lưu mọi quyền. Phát triển bởi',
+    'footer.rights': 'BlueMoon. Bảo lưu mọi quyền. Phát triển bởi',
     'footer.team': 'Nhóm SE04',
     'footer.support': 'Hỗ trợ',
-    'footer.license': 'Giấy phép',
-    'footer.terms': 'Điều khoản sử dụng',
+    'footer.license': 'Hướng dẫn sử dụng',
+    'footer.terms': 'Mã nguồn',
     'footer.blog': 'Tin tức',
   },
   en: {
@@ -116,11 +116,11 @@ const translations = {
     'navbar.guest': 'User',
 
     // Footer
-    'footer.rights': 'BlueMoon UI. All Rights Reserved. Made with love by',
+    'footer.rights': 'BlueMoon. All Rights Reserved. Made by',
     'footer.team': 'SE04 Team',
     'footer.support': 'Support',
-    'footer.license': 'License',
-    'footer.terms': 'Terms of Use',
+    'footer.license': 'User guide',
+    'footer.terms': 'Source code',
     'footer.blog': 'Blog',
   },
 };

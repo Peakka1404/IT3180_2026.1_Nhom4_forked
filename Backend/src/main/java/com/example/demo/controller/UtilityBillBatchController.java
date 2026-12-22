@@ -135,7 +135,7 @@ public class UtilityBillBatchController {
                         for (Long residentId : apartment.getResidentIds()) {
                             notificationService.createNotification(
                                     residentId,
-                                    "Hoá đơn mới: " + bill.getDescription() + " - " + bill.getAmount() + " VND",
+                                    String.format("Khoản thu mới: %s. Số tiền: %,.0f VNĐ.", bill.getDescription(), bill.getAmount()),
                                     "Bill: " + bill.getDescription(),
                                     "/bills/" + bill.getId() + "/payment"
                             );

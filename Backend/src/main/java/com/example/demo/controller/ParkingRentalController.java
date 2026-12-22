@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import com.example.demo.security.CurrentUserAccess;
 import com.example.demo.dto.ParkingRentalFormDto;
 import com.example.demo.entity.Apartment;
 import com.example.demo.entity.ParkingLot;
@@ -29,6 +30,9 @@ public class ParkingRentalController {
     @Autowired
     private ParkingService parkingService;
 
+    @Autowired
+    private CurrentUserAccess access;
+
     // API để lấy thông tin căn hộ và danh sách bãi đỗ còn trống
     @GetMapping("/form")
     public ResponseEntity<?> getRentalFormData(@RequestParam("apartmentId") Long apartmentId) {
@@ -54,6 +58,10 @@ public class ParkingRentalController {
 
         if (form.getEndDate() != null && !form.getEndDate().isAfter(LocalDate.now())) {
             return ResponseEntity.badRequest().body("Ngày đến hạn phải sau ngày hôm nay");
+        }
+
+        if (!access.canAccessApartment(apartmentNumber)) {
+            return ResponseEntity.status(403).body("Bạn chỉ được thuê chỗ đỗ cho căn hộ của mình");
         }
 
         Apartment apartment = apartmentService.getApartmentByNumber(apartmentNumber);

@@ -157,13 +157,18 @@ export default function GeneralInformation(props) {
           <Information boxShadow={cardShadow} title={tr('Số điện thoại', 'Phone')} value={user?.phone || 'N/A'} />
           <Information boxShadow={cardShadow} title={tr('Tuổi', 'Age')} value={user?.age || 'N/A'} />
           <Button
+                  gridColumn="1 / -1"
+                  w="100%"
+                  h="auto"
+                  minH="40px"
+                  whiteSpace="normal"
                   variant="darkBrand"
                   color="white"
                   fontSize="sm"
                   fontWeight="500"
                   borderRadius="10px"
                   px="15px"
-                  py="5px"
+                  py="8px"
                   onClick={() => {
                     onOpen();
                     setMode('create');

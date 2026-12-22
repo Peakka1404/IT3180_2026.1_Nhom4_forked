@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import com.example.demo.security.CurrentUserAccess;
 import com.example.demo.dto.InvoiceDTO;
 import com.example.demo.entity.Apartment;
 import com.example.demo.entity.Bill;
@@ -37,6 +38,9 @@ public class InvoiceController {
     private InvoiceService invoiceService;
 
     @Autowired
+    private CurrentUserAccess access;
+
+    @Autowired
     private BillService billService;
 
 //    @Autowired
@@ -62,6 +66,7 @@ public class InvoiceController {
     }
 
     @GetMapping("/godMode")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public void resetAllBillsInvoicesReference() {
 
     }
@@ -222,7 +227,7 @@ public class InvoiceController {
     public ResponseEntity<byte[]> downloadInvoice(@PathVariable Long id) {
         try {
             Invoice invoice = invoiceService.getInvoiceEntityById(id);
-            ByteArrayOutputStream document = invoiceService.generateInvoiceDocument(id);
+            if (!access.canAccessApartment(invoice.getApartmentNumber())) {                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();            }            ByteArrayOutputStream document = invoiceService.generateInvoiceDocument(id);
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
@@ -240,7 +245,7 @@ public class InvoiceController {
     public ResponseEntity<byte[]> downloadInvoicePdf(@PathVariable Long id) {
         try {
             Invoice invoice = invoiceService.getInvoiceEntityById(id);
-            ByteArrayOutputStream document = invoiceService.generateInvoicePdf(id);
+            if (!access.canAccessApartment(invoice.getApartmentNumber())) {                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();            }            ByteArrayOutputStream document = invoiceService.generateInvoicePdf(id);
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_PDF);
@@ -258,7 +263,7 @@ public class InvoiceController {
     public ResponseEntity<byte[]> viewInvoicePdf(@PathVariable Long id) {
         try {
             Invoice invoice = invoiceService.getInvoiceEntityById(id);
-            ByteArrayOutputStream document = invoiceService.generateInvoicePdf(id);
+            if (!access.canAccessApartment(invoice.getApartmentNumber())) {                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();            }            ByteArrayOutputStream document = invoiceService.generateInvoicePdf(id);
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_PDF);

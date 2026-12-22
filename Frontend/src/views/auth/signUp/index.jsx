@@ -46,10 +46,10 @@ import {
 } from '@chakra-ui/react';
 // Custom components
 import { HSeparator } from 'components/separator/Separator';
+import GoogleSignInButton from 'components/auth/GoogleSignInButton';
 import DefaultAuth from 'layouts/auth/Default';
 // Assets
 import illustration from 'assets/img/auth/auth.png';
-import { FcGoogle } from 'react-icons/fc';
 import { MdOutlineRemoveRedEye } from 'react-icons/md';
 import { RiEyeCloseLine } from 'react-icons/ri';
 import { useLanguage } from 'contexts/LanguageContext';
@@ -66,16 +66,6 @@ function SignUp() {
   const textColorDetails = useColorModeValue('navy.700', 'secondaryGray.600');
   const textColorBrand = useColorModeValue('brand.500', 'white');
   const brandStars = useColorModeValue('brand.500', 'brand.400');
-  const googleBg = useColorModeValue('secondaryGray.300', 'whiteAlpha.200');
-  const googleText = useColorModeValue('navy.700', 'white');
-  const googleHover = useColorModeValue(
-    { bg: 'gray.200' },
-    { bg: 'whiteAlpha.300' },
-  );
-  const googleActive = useColorModeValue(
-    { bg: 'secondaryGray.300' },
-    { bg: 'whiteAlpha.200' },
-  );
   const [show, setShow] = React.useState(false);
   const handleClick = () => setShow(!show);
 
@@ -83,7 +73,16 @@ function SignUp() {
   const [age, setAge] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [apartmentNumbers, setApartmentNumbers] = useState(null);
+  const [apartmentNumber, setApartmentNumber] = useState('');
+  const [apartmentOptions, setApartmentOptions] = useState([]);
+
+  // Danh sách số căn hộ để cư dân chọn căn hộ của mình
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/api/auth/apartment-numbers`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setApartmentOptions(Array.isArray(data) ? data : []))
+      .catch(() => setApartmentOptions([]));
+  }, []);
   const [name, setName] = useState('');
   const [gender, setGender] = useState(''); // Thêm dòng này
   const [password, setPassword] = useState('');
@@ -96,6 +95,10 @@ function SignUp() {
     // Kiểm tra name và password có giá trị không
     if (!name.trim() || !password.trim()) {
       setError([tr('Tên đăng nhập và mật khẩu không được để trống.', 'Username and password must not be empty.')]);
+      return;
+    }
+    if (!apartmentNumber) {
+      setError([tr('Vui lòng chọn căn hộ bạn đang ở.', 'Please select your apartment.')]);
       return;
     }
   
@@ -114,7 +117,7 @@ function SignUp() {
     try {
       const formattedData = {
         ...requestBody,
-        apartmentNumbers: null // Nếu không hợp lệ, gán null
+        apartmentNumbers: [apartmentNumber],
     };
     console.log(
       'Sending JSON to backend:',
@@ -228,23 +231,13 @@ function SignUp() {
           me="auto"
           mb={{ base: '20px', md: 'auto' }}
         >
-          <Button
-            fontSize="sm"
-            me="0px"
-            mb="26px"
-            py="15px"
-            h="50px"
-            borderRadius="16px"
-            bg={googleBg}
-            color={googleText}
-            fontWeight="500"
-            _hover={googleHover}
-            _active={googleActive}
-            _focus={googleActive}
-          >
-            <Icon as={FcGoogle} w="20px" h="20px" me="10px" />
-            {tr('Đăng ký với Google', 'Sign Up with Google')}
-          </Button>
+          <GoogleSignInButton
+            mode="signup"
+            onProfile={({ email: googleEmail, name: googleName }) => {
+              if (googleEmail) setEmail(googleEmail);
+              if (googleName) setFullName(googleName);
+            }}
+          />
           <Flex align="center" mb="25px">
             <HSeparator />
             <Text color="gray.400" mx="14px">
@@ -468,6 +461,33 @@ function SignUp() {
                 >
                   <option value="male">{tr('Nam', 'Male')}</option>
                   <option value="female">{tr('Nữ', 'Female')}</option>
+                </Select>
+
+                <FormLabel
+                  display="flex"
+                  ms="4px"
+                  fontSize="sm"
+                  fontWeight="500"
+                  color={textColor}
+                  mb="8px"
+                >
+                  {tr('Căn hộ', 'Apartment')}<Text color={brandStars}>*</Text>
+                </FormLabel>
+                <Select
+                  isRequired={true}
+                  variant="auth"
+                  fontSize="sm"
+                  ms={{ base: '0px', md: '0px' }}
+                  placeholder={tr('Chọn số căn hộ', 'Select apartment number')}
+                  mb="24px"
+                  fontWeight="500"
+                  size="lg"
+                  value={apartmentNumber}
+                  onChange={(e) => setApartmentNumber(e.target.value)}
+                >
+                  {apartmentOptions.map((number) => (
+                    <option key={number} value={number}>{number}</option>
+                  ))}
                 </Select>
 {error && (
   <Box ms="4px" mb="8px">

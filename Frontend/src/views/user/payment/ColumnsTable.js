@@ -22,6 +22,7 @@ import {
     ModalCloseButton,
     Link,
   } from '@chakra-ui/react';
+import { billTypeLabel } from 'utils/billType';
   import * as React from 'react';
   import { useToast } from '@chakra-ui/react';
   import { HStack } from '@chakra-ui/react';
@@ -39,6 +40,7 @@ import {
   import Card from 'components/card/Card';
   import Menu from 'components/menu/TableMenu';
   import PaymentModal from './PaymentModal';
+  import { useSearchParams } from 'react-router-dom';
   import { useLanguage } from 'contexts/LanguageContext';
   
   const columnHelper = createColumnHelper();
@@ -60,6 +62,18 @@ import {
     const [selectedBillId, setSelectedBillId] = React.useState(null);
     const [selectedContent, setSelectedContent] = React.useState('');
     const { isOpen, onOpen, onClose } = useDisclosure(); // For PaymentModal
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    // Mở thẳng cửa sổ thanh toán khi đến từ thông báo (?billId=...)
+    React.useEffect(() => {
+      const billId = searchParams.get('billId');
+      if (!billId) return;
+      setSelectedBillId(Number(billId));
+      setMode('pay');
+      onOpen();
+      searchParams.delete('billId');
+      setSearchParams(searchParams, { replace: true });
+    }, [searchParams, setSearchParams, onOpen]);
     const contentDisclosure = useDisclosure(); // For content view modal
     const [newPayment, setNewPayment] = React.useState({
       title: '',
@@ -138,14 +152,7 @@ import {
       setCurrentPage(1);
     }, [searchTerm, originalData]);
   
-    const formatBillType = (value) => {
-      if (!value) return value;
-      return value
-        .toLowerCase()
-        .split('_')
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' ');
-    };
+    const formatBillType = (value) => billTypeLabel(value, tr);
   
     const generateColumns = (columnsConfig) => {
       const dataColumns = columnsConfig.map(({ Header, HeaderVi, accessor }) =>
@@ -305,7 +312,7 @@ import {
         flexDirection="column"
         w="100%"
         px="0px"
-        overflowX={{ sm: 'scroll', lg: 'hidden' }}
+        overflowX="auto"
       >
         <Flex px="25px" mb="8px" justifyContent="space-between" align="center">
           <Flex align="center">

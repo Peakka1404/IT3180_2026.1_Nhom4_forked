@@ -177,7 +177,7 @@ export default function NotiTable({ tableData }) {
     });
 
     return (
-        <Card flexDirection="column" w="100%" px="0px" overflowX={{ sm: 'scroll', lg: 'hidden' }}>
+        <Card flexDirection="column" w="100%" px="0px" overflowX="auto">
             <Flex px="25px" mb="8px" justifyContent="space-between" align="center">
                 <Text color={textColor} fontSize="22px" fontWeight="700" lineHeight="100%">
                     {tr('Danh sách thông báo', 'Notification Table')}

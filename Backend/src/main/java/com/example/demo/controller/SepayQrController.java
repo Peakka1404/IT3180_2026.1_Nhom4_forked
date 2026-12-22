@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import com.example.demo.security.CurrentUserAccess;
 import com.example.demo.service.BillService;
 import com.example.demo.service.InvoiceService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,10 +24,31 @@ public class SepayQrController {
     @Autowired
     private InvoiceService invoiceService;
 
+    @Autowired
+    private CurrentUserAccess access;
+
+    @Autowired
+    private com.example.demo.config.SepayConfig sepayConfig;
+
+    /** Tài khoản nhận tiền đang cấu hình (biến môi trường SEPAY_*), để giao diện hiển thị đúng. */
+    @GetMapping("/bank-info")
+    public java.util.Map<String, Object> bankInfo() {
+        String number = sepayConfig.getAccountNumber();
+        boolean configured = number != null && !number.isBlank();
+        return java.util.Map.of(
+                "configured", configured,
+                "bank", configured ? sepayConfig.getAccountBank() : "",
+                "accountNumber", configured ? number : "",
+                "accountName", configured ? sepayConfig.getAccountName() : "");
+    }
+
     @GetMapping("/{billId}")
     public ResponseEntity<?> getQrCodeUrl(@PathVariable Long billId) {
         return billService.findById(billId)
-            .map(bill -> {
+            .<ResponseEntity<?>>map(bill -> {
+                if (!access.canAccessApartment(bill.getApartmentNumber())) {
+                    return ResponseEntity.status(403).build();
+                }
                 String qrCodeUrl = sepayQrService.generateQrCodeUrl(bill, false);
                 return ResponseEntity.ok().body(new QrCodeResponse(qrCodeUrl, bill.getPaymentReferenceCode()));
             })
@@ -36,7 +58,10 @@ public class SepayQrController {
     @GetMapping("/regenerate/{billId}")
     public ResponseEntity<?> regenerateQrCode(@PathVariable Long billId) {
         return billService.findById(billId)
-            .map(bill -> {
+            .<ResponseEntity<?>>map(bill -> {
+                if (!access.canAccessApartment(bill.getApartmentNumber())) {
+                    return ResponseEntity.status(403).build();
+                }
                 String qrCodeUrl = sepayQrService.generateQrCodeUrl(bill, true);
                 return ResponseEntity.ok().body(new QrCodeResponse(qrCodeUrl, bill.getPaymentReferenceCode()));
             })
@@ -46,7 +71,10 @@ public class SepayQrController {
     @GetMapping("/invoice/regenerate/{invoiceId}")
     public ResponseEntity<?> regenerateInvoiceQrCode(@PathVariable Long invoiceId) {
         return invoiceService.findById(invoiceId)
-            .map(invoice -> {
+            .<ResponseEntity<?>>map(invoice -> {
+                if (!access.canAccessApartment(invoice.getApartmentNumber())) {
+                    return ResponseEntity.status(403).build();
+                }
                 String qrCodeUrl = sepayQrService.generateQrCodeUrl(invoice, true);
                 return ResponseEntity.ok().body(new QrCodeResponse(qrCodeUrl, invoice.getPaymentReferenceCode()));
             })
@@ -56,7 +84,10 @@ public class SepayQrController {
     @GetMapping("/invoice/{invoiceId}")
     public ResponseEntity<?> getInvoiceQrCodeUrl(@PathVariable Long invoiceId) {
         return invoiceService.findById(invoiceId)
-            .map(invoice -> {
+            .<ResponseEntity<?>>map(invoice -> {
+                if (!access.canAccessApartment(invoice.getApartmentNumber())) {
+                    return ResponseEntity.status(403).build();
+                }
                 String qrCodeUrl = sepayQrService.generateQrCodeUrl(invoice, false);
                 return ResponseEntity.ok().body(new QrCodeResponse(qrCodeUrl, invoice.getPaymentReferenceCode()));
             })

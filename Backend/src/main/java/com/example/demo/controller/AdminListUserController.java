@@ -59,6 +59,7 @@ public class AdminListUserController {
             item.put("name", user.getName());
             item.put("role", user.getRole());
             item.put("activation", user.isActivation());
+            item.put("pendingApproval", user.isAwaitingApproval());
 
             boolean canEdit = (isSuperAdmin || !"ADMIN".equals(user.getRole())) &&
                               !user.getId().equals(currentUser.getId());
@@ -246,6 +247,7 @@ public class AdminListUserController {
                 User user = userService.findById(id);
                 if (user != null && !isProtected(user)) {
                     user.setActivation(true);
+                    user.setPendingApproval(false);
                     userService.save(user);
                     Resident resident = user.getResidentId() == null ? null : residentService.findById(user.getResidentId());
                     if (resident != null) apartmentService.reattachResident(resident);

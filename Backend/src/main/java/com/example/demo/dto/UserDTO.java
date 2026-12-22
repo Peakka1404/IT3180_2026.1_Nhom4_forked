@@ -40,6 +40,7 @@ public class UserDTO {
     @UniqueEmail(message = "Email already exists")
     private String email;
 
+    @NotEmpty(message = "Vui lòng chọn căn hộ bạn đang ở")
     @ApartmentsExists(message = "Apartment không tồn tại trong hệ thống")
     private Set<String> apartmentNumbers;
 }

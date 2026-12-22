@@ -77,4 +77,31 @@ describe("AuthGuard", () => {
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(mockToast).not.toHaveBeenCalled();
   });
+  test("sends a resident who opens an admin page back to the resident area", () => {
+    const userToken = createJwt({ role: "ROLE_USER", exp: Math.floor(Date.now() / 1000) + 3600 });
+    localStorage.setItem("token", userToken);
+
+    render(
+      <AuthGuard requiredRole="ROLE_ADMIN">
+        <div>Admin Content</div>
+      </AuthGuard>
+    );
+
+    expect(screen.queryByText("Admin Content")).not.toBeInTheDocument();
+    expect(mockNavigate).toHaveBeenCalledWith("/user/profile", { replace: true });
+  });
+
+  test("renders admin pages for an admin token", () => {
+    const adminToken = createJwt({ role: "ROLE_ADMIN", exp: Math.floor(Date.now() / 1000) + 3600 });
+    localStorage.setItem("token", adminToken);
+
+    render(
+      <AuthGuard requiredRole="ROLE_ADMIN">
+        <div>Admin Content</div>
+      </AuthGuard>
+    );
+
+    expect(screen.getByText("Admin Content")).toBeInTheDocument();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 });

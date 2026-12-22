@@ -211,25 +211,44 @@ public class BillService {
         }
     }
 
-    public void saveParkingBill(ParkingRental rental) {
+    /** Số tháng gửi xe tính tiền: làm tròn lên theo chu kỳ 30 ngày, tối thiểu 1 tháng. */
+    static long parkingMonths(LocalDate start, LocalDate end) {
+        long days = Math.max(1, ChronoUnit.DAYS.between(start, end));
+        return (days + 29) / 30;
+    }
+
+    /**
+     * Tạo khoản phí gửi xe khi cư dân thuê chỗ đỗ (US14): đơn giá theo tháng (US05) × số tháng thuê,
+     * hạn nộp 7 ngày kể từ ngày thuê (không muộn hơn ngày kết thúc).
+     */
+    public Bill saveParkingBill(ParkingRental rental) {
         Bill bill = new Bill();
         bill.setApartmentNumber(rental.getApartment().getApartmentNumber());
         bill.setBillType(BillType.SERVICE_COST);
-        bill.setDueDate(rental.getEndDate());
-        bill.setDescription("Phí thuê bãi đỗ xe từ " + rental.getStartDate() + " đến " + rental.getEndDate());
+        LocalDate due = rental.getStartDate().plusDays(7);
+        if (rental.getEndDate() != null && rental.getEndDate().isBefore(due)) {
+            due = rental.getEndDate();
+        }
+        bill.setDueDate(due);
+        String vehicle = switch (rental.getParkingLot().getType()) {
+            case CAR -> "ô tô";
+            case MOTORBIKE -> "xe máy";
+        };
+        DateTimeFormatter vn = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        bill.setDescription("Phí gửi xe " + vehicle + " chỗ " + rental.getParkingLot().getLotCode()
+                + " từ " + rental.getStartDate().format(vn) + " đến " + rental.getEndDate().format(vn));
         bill.setStatus(BillStatus.UNPAID);
 
-        long days = ChronoUnit.DAYS.between(rental.getStartDate(), rental.getEndDate());
+        long months = parkingMonths(rental.getStartDate(), rental.getEndDate());
 
         ApartmentFeeUnit apartmentFeeUnit = apartmentFeeUnitService.getFeeUnit();
         Long rateObj = switch (rental.getParkingLot().getType()) {
-            case CAR -> apartmentFeeUnit.getCarParkingFeeByHour();
-            case MOTORBIKE -> apartmentFeeUnit.getMotorbikeParkingFeeByHour();
-            default -> throw new IllegalArgumentException("Loại phương tiện không hợp lệ");
+            case CAR -> apartmentFeeUnit.getCarParkingFeeByMonth();
+            case MOTORBIKE -> apartmentFeeUnit.getMotorbikeParkingFeeByMonth();
         };
-        long dailyRate = rateObj != null ? rateObj : 0L;
+        long monthlyRate = rateObj != null ? rateObj : 0L;
 
-        double fee = dailyRate * days;
+        double fee = (double) monthlyRate * months;
         bill.setAmount(fee);
 
         billRepository.save(bill);
@@ -244,7 +263,7 @@ public class BillService {
             billRepository.save(bill);
         }
 
-        sendBillNotification(bill);
+        // Thông báo phí gửi xe do ParkingService gửi (gộp với xác nhận thuê chỗ)
 
         Apartment apartment = apartmentRepository.findByApartmentNumber(rental.getApartment().getApartmentNumber());
         if (apartment != null) {
@@ -256,6 +275,7 @@ public class BillService {
             apartment.setBillIds(billIds);
             apartmentRepository.save(apartment);
         }
+        return bill;
     }
 
     public void saveApartmentBill(Apartment apartment, String message, Long fee) {
@@ -335,8 +355,8 @@ public class BillService {
         List<Resident> residents = residentRepository.findAllById(apartment.getResidentIds());
 
         String notificationMessage = String.format(
-                "Hóa đơn %s mới cho căn hộ %s. Số tiền: %,.0f VNĐ. Hạn thanh toán: %s",
-                bill.getBillType(),
+                "Khoản thu mới (%s) cho căn hộ %s. Số tiền: %,.0f VNĐ. Hạn thanh toán: %s",
+                bill.getBillType() == null ? "khoản thu" : bill.getBillType().getLabelVi(),
                 bill.getApartmentNumber(),
                 bill.getAmount(),
                 bill.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
@@ -368,9 +388,9 @@ public class BillService {
 
             Set<Long> residentIds = apartment.getResidentIds();
             String reminderMessage = String.format(
-                    "NHẮC NHỞ THANH TOÁN: Hóa đơn %s cho căn hộ %s sắp đến hạn. " +
+                    "NHẮC NHỞ THANH TOÁN: Khoản thu (%s) cho căn hộ %s sắp đến hạn. " +
                     "Số tiền: %,.0f VNĐ. Hạn thanh toán: %s. Vui lòng thanh toán đúng hạn!",
-                    bill.getBillType(),
+                    bill.getBillType() == null ? "khoản thu" : bill.getBillType().getLabelVi(),
                     bill.getApartmentNumber(),
                     bill.getAmount(),
                     bill.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
@@ -425,8 +445,8 @@ public class BillService {
         List<Resident> residents = residentRepository.findAllById(apartment.getResidentIds());
 
         String notificationMessage = String.format(
-                "Thanh toán thành công! Hóa đơn %s cho căn hộ %s đã được thanh toán. Số tiền: %,.0f VNĐ.",
-                bill.getBillType(),
+                "Thanh toán thành công! Khoản thu (%s) cho căn hộ %s đã được thanh toán. Số tiền: %,.0f VNĐ.",
+                bill.getBillType() == null ? "khoản thu" : bill.getBillType().getLabelVi(),
                 bill.getApartmentNumber(),
                 bill.getAmount()
         );

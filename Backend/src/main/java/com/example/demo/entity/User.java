@@ -1,5 +1,7 @@
 package com.example.demo.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.example.demo.validation.ValidPassword;
 import jakarta.persistence.*;
 import lombok.*;
@@ -24,10 +26,19 @@ public class User implements UserDetails {
 
     private String name;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private String role = "USER";
 
     private boolean activation = true;
+
+    /** Tài khoản cư dân tự đăng ký, chưa được Ban quản lý duyệt. */
+    private Boolean pendingApproval = false;
+
+    @JsonIgnore
+    public boolean isAwaitingApproval() {
+        return Boolean.TRUE.equals(pendingApproval);
+    }
 
     private Long residentId;
     private String dateCreated;

@@ -705,7 +705,7 @@ export default function ColumnTable({ tableData, columnsConfig, refreshData }) {
       flexDirection="column"
       w="100%"
       px="0px"
-      overflowX={{ sm: 'scroll', lg: 'hidden' }}
+      overflowX="auto"
     >
       <Flex px="25px" mb="8px" justifyContent="space-between" align="center">
         <Flex align="center">
