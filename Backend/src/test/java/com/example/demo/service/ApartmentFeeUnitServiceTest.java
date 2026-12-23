@@ -39,9 +39,9 @@ class ApartmentFeeUnitServiceTest {
         assertEquals(15000L, result.getServiceFeePerM2());
         assertEquals(15000L, result.getWaterFeePerM3());
         assertEquals(3500L, result.getElectricityFeePerKWh());
-        assertEquals(100000L, result.getMotorbikeParkingFeeByMonth());
+        assertEquals(70000L, result.getMotorbikeParkingFeeByMonth());
         assertEquals(5000L, result.getMotorbikeParkingFeeByHour());
-        assertEquals(1500000L, result.getCarParkingFeeByMonth());
+        assertEquals(1200000L, result.getCarParkingFeeByMonth());
         assertEquals(15000L, result.getCarParkingFeeByHour());
         verify(feeUnitRepository).save(any(ApartmentFeeUnit.class));
     }

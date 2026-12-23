@@ -73,6 +73,7 @@ public class ParkingRentalController {
             return ResponseEntity.badRequest().body("Không tìm thấy căn hộ: " + apartmentNumber);
         }
 
+        parkingService.releaseExpiredLots();
         ParkingLot selectedLot = parkingService.getParkingLotByLotCode(form.getParkingLotCode());
 
         if (selectedLot == null || selectedLot.getStatus() != ParkingLotStatus.AVAILABLE) {

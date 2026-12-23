@@ -34,9 +34,10 @@ public class ApartmentFeeUnitService {
         defaultUnit.setId(1L);
         defaultUnit.setApartmentPricePerM2(300000L);
         defaultUnit.setServiceFeePerM2(15000L);
-        defaultUnit.setMotorbikeParkingFeeByMonth(100000L);
+        // Phí gửi xe tháng theo đề bài (RAW-030): xe máy 70.000đ, ô tô 1.200.000đ
+        defaultUnit.setMotorbikeParkingFeeByMonth(70000L);
         defaultUnit.setMotorbikeParkingFeeByHour(5000L);
-        defaultUnit.setCarParkingFeeByMonth(1500000L);
+        defaultUnit.setCarParkingFeeByMonth(1200000L);
         defaultUnit.setCarParkingFeeByHour(15000L);
         defaultUnit.setWaterFeePerM3(15000L);
         defaultUnit.setElectricityFeePerKWh(3500L);

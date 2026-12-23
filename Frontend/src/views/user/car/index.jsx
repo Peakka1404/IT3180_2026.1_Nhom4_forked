@@ -71,16 +71,21 @@ export default function ParkingBookingPage() {
   });
   const [selectedSpot, setSelectedSpot] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const toDateStr = (d) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   // Ngày hôm nay theo giờ máy (yyyy-mm-dd) làm ngày bắt đầu mặc định
-  const todayStr = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const todayStr = () => toDateStr(new Date());
+  // Ngày kết thúc mặc định: 30 ngày sau ngày bắt đầu, đúng một tháng tính phí
+  const defaultEndDate = (startDate) => {
+    if (!startDate) return '';
+    const [y, m, d] = startDate.split('-').map(Number);
+    return toDateStr(new Date(y, m - 1, d + 30));
   };
   const [formData, setFormData] = useState({
     apartmentNumber: '',
     parkingLotCode: '',
     startDate: todayStr(),
-    endDate: '',
+    endDate: defaultEndDate(todayStr()),
     plate: '',
   });
   const [submitStatus, setSubmitStatus] = useState('idle'); // idle, loading, success
@@ -175,7 +180,12 @@ export default function ParkingBookingPage() {
   // Handle form input changes
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+      // Đổi ngày bắt đầu thì đặt lại ngày kết thúc; cư dân vẫn sửa được sau đó
+      ...(name === 'startDate' && { endDate: defaultEndDate(value) }),
+    }));
   };
 
   // Handle booking submission
@@ -256,7 +266,7 @@ export default function ParkingBookingPage() {
           apartmentNumber: '',
           parkingLotCode: '',
           startDate: todayStr(),
-          endDate: '',
+          endDate: defaultEndDate(todayStr()),
           plate: '',
         });
       }, 1000);

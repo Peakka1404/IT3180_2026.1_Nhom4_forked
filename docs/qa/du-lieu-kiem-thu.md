@@ -43,7 +43,7 @@ Quy tắc mật khẩu của backend (Passay): 8–16 ký tự, có ít nhất 1
 
 | Dữ liệu | Giá trị |
 |---|---|
-| Đơn giá mặc định khi tạo bảng | Căn hộ 300.000 đ/m², dịch vụ 15.000 đ/m², nước 15.000 đ/m³, điện 3.500 đ/kWh, gửi xe 0 |
+| Đơn giá mặc định khi tạo bảng | Căn hộ 300.000 đ/m², dịch vụ 15.000 đ/m², nước 15.000 đ/m³, điện 3.500 đ/kWh, gửi xe máy 70.000 đ/tháng (5.000 đ/giờ), ô tô 1.200.000 đ/tháng (15.000 đ/giờ) |
 | Đơn giá CN-20 | Điện 3.800, nước 18.000, gửi xe 120.000 đ/tháng và 5.000 đ/giờ |
 | Đơn giá TH-03 | Điện 4.200 đ/kWh |
 | Đơn giá không hợp lệ | Gửi xe theo giờ -1.000 (CN-21, GD-18) |

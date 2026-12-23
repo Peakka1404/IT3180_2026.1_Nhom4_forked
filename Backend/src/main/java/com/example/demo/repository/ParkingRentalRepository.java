@@ -13,4 +13,5 @@ public interface ParkingRentalRepository extends JpaRepository<ParkingRental, Lo
     List<ParkingRental> findByEndDateAfter(LocalDate date);
     Set<ParkingRental> findByApartmentId(Long apartmentId);
     List<ParkingRental> findByParkingLotId(Long parkingLotId); 
+    List<ParkingRental> findByParkingLotIdOrderByEndDateDescIdDesc(Long parkingLotId);
 }

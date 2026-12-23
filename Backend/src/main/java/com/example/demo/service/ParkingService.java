@@ -5,13 +5,16 @@ import com.example.demo.entity.Apartment;
 import com.example.demo.entity.ParkingLot;
 import com.example.demo.entity.ParkingRental;
 import com.example.demo.entity.Resident;
+import com.example.demo.enums.ParkingLotStatus;
 import com.example.demo.repository.ApartmentRepository;
 import com.example.demo.repository.ParkingLotRepository;
 import com.example.demo.repository.ParkingRentalRepository;
 
 import com.example.demo.repository.ResidentRepository;
+import com.example.demo.util.AppClock;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,13 +38,32 @@ public class ParkingService {
     @Autowired
     private BillService billService;
 
+    /**
+     * Trả các chỗ đã hết hạn thuê về trạng thái trống để cư dân khác thuê được.
+     * Chạy mỗi đêm, và chạy lại khi xem hoặc thuê chỗ đỗ phòng khi máy chủ tắt đúng lúc nửa đêm.
+     */
+    @Scheduled(cron = "0 5 0 * * *", zone = "Asia/Ho_Chi_Minh")
+    @Transactional
+    public void releaseExpiredLots() {
+        List<ParkingLot> expiredLots = parkingLotRepository.findRentedLotsWithoutActiveRental(
+                ParkingLotStatus.RENTED, AppClock.today());
+        for (ParkingLot lot : expiredLots) {
+            lot.setStatus(ParkingLotStatus.AVAILABLE);
+            lot.setPlate("");
+        }
+        parkingLotRepository.saveAll(expiredLots);
+    }
+
     // Lấy danh sách các chỗ đỗ xe có sẵn (chưa bị thuê hoặc hết hạn)
+    @Transactional
     public List<ParkingLot> getAvailableParkingLots() {
+        releaseExpiredLots();
+
         // Lấy tất cả các chỗ đỗ xe
         List<ParkingLot> allParkingLots = parkingLotRepository.findAll();
 
         // Lấy danh sách các giao dịch thuê chỗ đỗ xe có ngày hết hạn sau ngày hiện tại
-        List<ParkingRental> activeRentals = parkingRentalRepository.findByEndDateAfter(LocalDate.now());
+        List<ParkingRental> activeRentals = parkingRentalRepository.findByEndDateAfter(AppClock.today());
 
         // Lấy danh sách các ParkingLot đã được thuê và chưa hết hạn
         Set<Long> rentedLotIds = activeRentals.stream()
@@ -78,8 +100,9 @@ public class ParkingService {
         return parkingRentalRepository.save(rental);
     }
     
+    // Các lượt thuê của một chỗ, lượt mới nhất đứng đầu
     public List<ParkingRental> getRentalByParkingLotId(Long Id) {
-        return parkingRentalRepository.findByParkingLotId(Id);
+        return parkingRentalRepository.findByParkingLotIdOrderByEndDateDescIdDesc(Id);
     }
 
     @Transactional
