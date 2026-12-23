@@ -1,3 +1,4 @@
+import { formatDate } from 'utils/vnFormat';
 import {
     Modal,
     ModalOverlay,
@@ -98,7 +99,7 @@ import {
                   <Tr key={user.id}>
                     <Td color={textColor} fontSize="sm" fontWeight="700">{user.billType}</Td>
                     <Td color={textColor} fontSize="sm" fontWeight="700">{user.amount}</Td>
-                    <Td color={textColor} fontSize="sm" fontWeight="700">{user.dueDate}</Td>
+                    <Td color={textColor} fontSize="sm" fontWeight="700">{formatDate(user.dueDate)}</Td>
                     <Td color={textColor} fontSize="sm" fontWeight="700">{user.description}</Td>
                     <Td color={textColor} fontSize="sm" fontWeight="700">{translateStatus(user.status)}</Td>
                   </Tr>

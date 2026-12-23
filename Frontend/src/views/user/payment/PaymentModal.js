@@ -21,6 +21,7 @@ import { CopyIcon } from '@chakra-ui/icons';
 import axios from 'axios';
 import { useLanguage } from 'contexts/LanguageContext';
 import { billTypeLabel } from 'utils/billType';
+import { formatDate, formatMoney } from 'utils/vnFormat';
 
 const PaymentModal = ({ isOpen, onClose, id, onPaid }) => {
   const { tr } = useLanguage();
@@ -163,10 +164,10 @@ const PaymentModal = ({ isOpen, onClose, id, onPaid }) => {
                           {tr('Loại phí:', 'Bill Type:')} {billTypeLabel(billData.billType, tr)}
                         </Text>
                         <Text fontSize="sm" color={textColor}>
-                          {tr('Số tiền:', 'Amount:')} {billData.amount.toLocaleString()} ₫
+                          {tr('Số tiền:', 'Amount:')} {formatMoney(billData.amount)} ₫
                         </Text>
                         <Text fontSize="sm" color={textColor}>
-                          {tr('Hạn thanh toán:', 'Due Date:')} {billData.dueDate}
+                          {tr('Hạn thanh toán:', 'Due Date:')} {formatDate(billData.dueDate)}
                         </Text>
                         <Text fontSize="sm" color={textColor}>
                           {tr('Mô tả:', 'Description:')} {billData.description}
@@ -254,7 +255,7 @@ const PaymentModal = ({ isOpen, onClose, id, onPaid }) => {
                       )}
                       <Flex align="center">
                         <Text fontSize="sm" color={textColor}>
-                          {tr('Số tiền:', 'Amount:')} {billData?.amount.toLocaleString() || '50'} ₫
+                          {tr('Số tiền:', 'Amount:')} {formatMoney(billData?.amount)} ₫
                         </Text>
                         <IconButton
                           aria-label={tr('Sao chép số tiền', 'Copy amount')}

@@ -92,4 +92,29 @@ public class NotificationService {
         }
     }
     
+
+    /**
+     * Gửi cùng một thông báo cho cư dân của căn hộ (residentIds) và toàn bộ tài khoản ADMIN.
+     * Lỗi của từng người nhận không làm dừng các người nhận khác.
+     */
+    public void notifyResidentsAndAdmins(java.util.Collection<Long> residentIds, String message,
+                                         String linkHeader, String residentLink, String adminLink) {
+        if (residentIds != null) {
+            for (Long id : residentIds) {
+                try {
+                    createNotification(id, message, linkHeader, residentLink);
+                } catch (RuntimeException ignored) {
+                    // cư dân đã bị xóa: bỏ qua
+                }
+            }
+        }
+        for (User admin : userRepository.findByRole("ADMIN")) {
+            if (admin.getResidentId() == null) continue;
+            try {
+                createNotification(admin.getResidentId(), message, linkHeader, adminLink);
+            } catch (RuntimeException ignored) {
+                // bỏ qua tài khoản admin không có hồ sơ cư dân
+            }
+        }
+    }
 }

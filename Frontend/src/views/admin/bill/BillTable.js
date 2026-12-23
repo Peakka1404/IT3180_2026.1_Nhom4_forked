@@ -1,3 +1,4 @@
+import { formatDate, formatMoney } from 'utils/vnFormat';
 import {
     Flex,
     Box,
@@ -213,6 +214,8 @@ import {
             let displayValue = cellValue;
             if (accessor === 'status') displayValue = translateBillStatus(cellValue);
             if (accessor === 'billType') displayValue = translateBillType(cellValue);
+            if (accessor === 'dueDate' || accessor === 'createdAt') displayValue = formatDate(cellValue);
+            if (accessor === 'amount') displayValue = formatMoney(cellValue);
 
             return (
               <Text color={textColor} fontSize="sm" fontWeight="700">

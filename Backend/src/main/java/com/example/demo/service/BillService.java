@@ -461,6 +461,25 @@ public class BillService {
         }
     }
 
+    /**
+     * Cư dân chuyển khoản thiếu, thừa hoặc sai số tiền: khoản thu giữ trạng thái chưa thanh toán,
+     * cư dân và Ban quản lý đều được báo để đối chiếu, hoàn tiền hoặc thu bù (xác nhận thủ công khi đủ).
+     */
+    public void sendPaymentMismatchNotice(Bill bill, double received, String transactionId) {
+        Apartment apartment = apartmentRepository.findByApartmentNumber(bill.getApartmentNumber());
+        double due = bill.getAmount() == null ? 0 : bill.getAmount();
+        String message = String.format(com.example.demo.util.VnFormat.VN,
+                "CHƯA THANH TOÁN ĐỦ: Khoản thu (%s) căn hộ %s nhận được %,.0f VNĐ, số phải nộp là %,.0f VNĐ (%s %,.0f VNĐ). "
+                        + "Mã giao dịch %s. Vui lòng liên hệ Ban quản lý để được hoàn tiền hoặc nộp bù.",
+                bill.getBillType() == null ? "khoản thu" : bill.getBillType().getLabelVi(),
+                bill.getApartmentNumber(), received, due,
+                received < due ? "thiếu" : "thừa", Math.abs(due - received),
+                transactionId == null || transactionId.isBlank() ? "không rõ" : transactionId);
+        notificationService.notifyResidentsAndAdmins(
+                apartment == null ? null : apartment.getResidentIds(), message,
+                "Bill: " + bill.getDescription(), "/bills/" + bill.getId() + "/payment", "/admin/bill");
+    }
+
     @Transactional
     public Bill confirmPayment(Long billId, String username, boolean isAdmin) {
         if (!isAdmin) {

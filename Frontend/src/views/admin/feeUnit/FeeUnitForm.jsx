@@ -70,14 +70,37 @@ const FeeUnitForm = () => {
     }
   };
 
+  // Giữ nguyên số người dùng nhập (kể cả số âm) để báo lỗi, không tự đổi thành 0 (LOI-08)
   const handleInputChange = (field, value) => {
+    const num = Number(value);
     setFeeUnit({
       ...feeUnit,
-      [field]: Number(value) || 0
+      [field]: value === '' || Number.isNaN(num) ? '' : num
     });
   };
 
   const handleSave = async () => {
+    const values = Object.entries(feeUnit).filter(([key]) => key !== 'id');
+    if (values.some(([, v]) => v === '' || v === null || v === undefined)) {
+      toast({
+        title: tr('Thiếu đơn giá', 'Missing price'),
+        description: tr('Vui lòng nhập đầy đủ các đơn giá trước khi lưu.', 'Please fill in every price before saving.'),
+        status: 'warning',
+        duration: 4000,
+        isClosable: true,
+      });
+      return;
+    }
+    if (values.some(([, v]) => typeof v === 'number' && v < 0)) {
+      toast({
+        title: tr('Đơn giá không hợp lệ', 'Invalid price'),
+        description: tr('Đơn giá không được là số âm. Vui lòng sửa lại trước khi lưu.', 'Prices cannot be negative. Please correct them before saving.'),
+        status: 'error',
+        duration: 4000,
+        isClosable: true,
+      });
+      return;
+    }
     setIsSaving(true);
     try {
       const response = await api.post('/fee-units', feeUnit);
@@ -155,6 +178,8 @@ const FeeUnitForm = () => {
                 <FormLabel>{tr('Giá căn hộ (VND/m²)', 'Apartment Price (VND/m²)')}</FormLabel>
                 <NumberInput
                         min={0}
+                        keepWithinRange={false}
+                        clampValueOnBlur={false}
                         value={feeUnit.apartmentPricePerM2}
                         onChange={(valueStr, valueNum) => handleInputChange('apartmentPricePerM2', valueNum)}
                     >
@@ -179,6 +204,8 @@ const FeeUnitForm = () => {
                 <FormLabel>{tr('Phí dịch vụ (VND/m²/tháng)', 'Service Fee (VND/m²/month)')}</FormLabel>
                 <NumberInput
                         min={0}
+                        keepWithinRange={false}
+                        clampValueOnBlur={false}
                         value={feeUnit.serviceFeePerM2}
                         onChange={(valueStr, valueNum) => handleInputChange('serviceFeePerM2', valueNum)}
                     >
@@ -199,6 +226,8 @@ const FeeUnitForm = () => {
                 <FormLabel>{tr('Phí gửi xe máy theo tháng (VND/tháng)', 'Motorbike Monthly Fee (VND/month)')}</FormLabel>
                 <NumberInput
                     min={0}
+                    keepWithinRange={false}
+                    clampValueOnBlur={false}
                     value={feeUnit.motorbikeParkingFeeByMonth}
                     onChange={(valueStr, valueNum) => handleInputChange('motorbikeParkingFeeByMonth', valueNum)}
                 >
@@ -213,6 +242,8 @@ const FeeUnitForm = () => {
                 <FormLabel>{tr('Phí gửi xe máy theo giờ (VND/giờ)', 'Motorbike Hourly Fee (VND/hour)')}</FormLabel>
                 <NumberInput
                     min={0}
+                    keepWithinRange={false}
+                    clampValueOnBlur={false}
                     value={feeUnit.motorbikeParkingFeeByHour}
                     onChange={(valueStr, valueNum) => handleInputChange('motorbikeParkingFeeByHour', valueNum)}
                 >
@@ -227,6 +258,8 @@ const FeeUnitForm = () => {
                 <FormLabel>{tr('Phí gửi ô tô theo tháng (VND/tháng)', 'Car Monthly Fee (VND/month)')}</FormLabel>
                 <NumberInput
                     min={0}
+                    keepWithinRange={false}
+                    clampValueOnBlur={false}
                     value={feeUnit.carParkingFeeByMonth}
                     onChange={(valueStr, valueNum) => handleInputChange('carParkingFeeByMonth', valueNum)}
                 >
@@ -241,6 +274,8 @@ const FeeUnitForm = () => {
                 <FormLabel>{tr('Phí gửi ô tô theo giờ (VND/giờ)', 'Car Hourly Fee (VND/hour)')}</FormLabel>
                 <NumberInput
                     min={0}
+                    keepWithinRange={false}
+                    clampValueOnBlur={false}
                     value={feeUnit.carParkingFeeByHour}
                     onChange={(valueStr, valueNum) => handleInputChange('carParkingFeeByHour', valueNum)}
                 >
@@ -261,6 +296,8 @@ const FeeUnitForm = () => {
                 <FormLabel>{tr('Đơn giá nước (VND/m³)', 'Water Price (VND/m³)')}</FormLabel>
                 <NumberInput
                     min={0}
+                    keepWithinRange={false}
+                    clampValueOnBlur={false}
                     value={feeUnit.waterFeePerM3}
                     onChange={(valueStr, valueNum) => handleInputChange('waterFeePerM3', valueNum)}
                 >
@@ -275,6 +312,8 @@ const FeeUnitForm = () => {
                 <FormLabel>{tr('Đơn giá điện (VND/kWh)', 'Electricity Price (VND/kWh)')}</FormLabel>
                 <NumberInput
                     min={0}
+                    keepWithinRange={false}
+                    clampValueOnBlur={false}
                     value={feeUnit.electricityFeePerKWh}
                     onChange={(valueStr, valueNum) => handleInputChange('electricityFeePerKWh', valueNum)}
                 >

@@ -94,6 +94,9 @@ public class SepayWebhookController {
         String invoiceCode = find(INVOICE_CODE, text);
         if (invoiceCode != null) {
             boolean processed = invoiceService.processPaymentWebhook(invoiceCode, amount, transactionId);
+            if (!processed) {
+                invoiceService.notifyPaymentMismatch(invoiceCode, amount, transactionId);
+            }
             return processed ? ok("Invoice payment processed")
                     : ok("Invoice not found or amount does not match");
         }
@@ -117,6 +120,7 @@ public class SepayWebhookController {
             bill.setPaymentError(String.format(com.example.demo.util.VnFormat.VN, "Chuyển khoản %,.0f VNĐ không khớp số tiền %,.0f VNĐ (giao dịch %s)",
                     amount, bill.getAmount() == null ? 0 : bill.getAmount(), transactionId));
             billService.save(bill);
+            billService.sendPaymentMismatchNotice(bill, amount, transactionId);
             return ok("Amount does not match");
         }
 

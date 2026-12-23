@@ -42,10 +42,11 @@ import { closeContribution, cancelContribution, reactivateContribution, getContr
 import EditContributionModal from './EditContributionModal';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
 import { useLanguage } from 'contexts/LanguageContext';
+import { formatDate, formatMoney } from 'utils/vnFormat';
 
 // Temporary replacement for date-fns
 const format = (date, formatString, options = {}) => {
-  return new Date(date).toLocaleDateString('en-US');
+  return formatDate(date);
 };
 
 const ContributionTable = ({ contributions = [], onRefresh, isLoading = false }) => {
@@ -213,12 +214,12 @@ const ContributionTable = ({ contributions = [], onRefresh, isLoading = false })
       {
         Header: tr('MỤC TIÊU', 'TARGET'),
         accessor: 'targetAmount',
-        Cell: ({ value }) => value ? `${value.toLocaleString()} VND` : tr('Không giới hạn', 'Unlimited'),
+        Cell: ({ value }) => value ? `${formatMoney(value)} VNĐ` : tr('Không giới hạn', 'Unlimited'),
       },
       {
         Header: tr('ĐÃ THU', 'COLLECTED'),
         accessor: 'totalAmount',
-        Cell: ({ value }) => `${value ? value.toLocaleString() : 0} VND`,
+        Cell: ({ value }) => `${value ? formatMoney(value) : 0} VNĐ`,
       },
       {
         Header: tr('NGÀY BẮT ĐẦU', 'START DATE'),

@@ -29,6 +29,7 @@ import routes from 'routes';
 import { useLanguage } from 'contexts/LanguageContext';
 import { notificationText } from 'utils/notificationText';
 import { notificationTarget } from 'utils/notificationLink';
+import { formatDateTime } from 'utils/vnFormat';
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 
@@ -463,7 +464,7 @@ export default function HeaderLinks(props) {
                     {notificationText(notification.message, language)}
                   </Text>
                   <Text fontSize="xs" color={notifDateColor}>
-                    {new Date(notification.createdAt).toLocaleString()}
+                    {formatDateTime(notification.createdAt)}
                   </Text>
                 </Flex>
                 <Icon
@@ -513,7 +514,7 @@ export default function HeaderLinks(props) {
                     {notificationText(notification.message, language)}
                   </Text>
                   <Text fontSize="xs" color={notifDateColor}>
-                    {new Date(notification.createdAt).toLocaleString()}
+                    {formatDateTime(notification.createdAt)}
                   </Text>
                 </Flex>
                 <Icon

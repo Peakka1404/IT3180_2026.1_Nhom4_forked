@@ -270,6 +270,25 @@ public class InvoiceService {
     }
     
     @Transactional
+    /** Hóa đơn tổng hợp nhận sai số tiền: báo cho cư dân của căn hộ và Ban quản lý. */
+    public void notifyPaymentMismatch(String referenceCode, Double amount, String transactionId) {
+        invoiceRepository.findByPaymentReferenceCode(referenceCode).ifPresent(invoice -> {
+            if (invoice.isPaid()) return;
+            long due = invoice.getTotalAmount() == null ? 0 : invoice.getTotalAmount();
+            double received = amount == null ? 0 : amount;
+            Apartment apartment = apartmentRepository.findByApartmentNumber(invoice.getApartmentNumber());
+            String message = String.format(com.example.demo.util.VnFormat.VN,
+                    "CHƯA THANH TOÁN ĐỦ: Hóa đơn tổng hợp %s căn hộ %s nhận được %,.0f VNĐ, số phải nộp là %,d VNĐ (%s %,.0f VNĐ). "
+                            + "Mã giao dịch %s. Vui lòng liên hệ Ban quản lý để được hoàn tiền hoặc nộp bù.",
+                    invoice.getInvoiceNumber(), invoice.getApartmentNumber(), received, due,
+                    received < due ? "thiếu" : "thừa", Math.abs(due - received),
+                    transactionId == null || transactionId.isBlank() ? "không rõ" : transactionId);
+            notificationService.notifyResidentsAndAdmins(
+                    apartment == null ? null : apartment.getResidentIds(), message,
+                    "Invoice: " + invoice.getInvoiceNumber(), "/invoices/" + invoice.getId(), "/admin/invoices");
+        });
+    }
+
     public boolean processPaymentWebhook(String referenceCode, Double amount, String transactionId) {
         Optional<Invoice> optInvoice = invoiceRepository.findByPaymentReferenceCode(referenceCode);
         
