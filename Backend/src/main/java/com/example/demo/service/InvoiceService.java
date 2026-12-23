@@ -278,7 +278,7 @@ public class InvoiceService {
             double received = amount == null ? 0 : amount;
             Apartment apartment = apartmentRepository.findByApartmentNumber(invoice.getApartmentNumber());
             String message = String.format(com.example.demo.util.VnFormat.VN,
-                    "CHƯA THANH TOÁN ĐỦ: Hóa đơn tổng hợp %s căn hộ %s nhận được %,.0f VNĐ, số phải nộp là %,d VNĐ (%s %,.0f VNĐ). "
+                    "CHƯA THANH TOÁN ĐỦ: Hóa đơn tổng hợp %s căn hộ %s nhận được %,.0f VNĐ, số phải nộp là %,d VNĐ, %s %,.0f VNĐ. "
                             + "Mã giao dịch %s. Vui lòng liên hệ Ban quản lý để được hoàn tiền hoặc nộp bù.",
                     invoice.getInvoiceNumber(), invoice.getApartmentNumber(), received, due,
                     received < due ? "thiếu" : "thừa", Math.abs(due - received),

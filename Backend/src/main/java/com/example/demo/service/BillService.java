@@ -279,6 +279,11 @@ public class BillService {
     }
 
     public void saveApartmentBill(Apartment apartment, String message, Long fee) {
+        // Đơn giá chưa thiết lập (0) hoặc căn hộ chưa có diện tích: không tạo khoản thu 0đ
+        if (fee == null || fee <= 0 || apartment.getArea() == null || apartment.getArea() <= 0) {
+            return;
+        }
+
         Bill bill = new Bill();
 
         bill.setApartmentNumber(apartment.getApartmentNumber());
@@ -346,6 +351,11 @@ public class BillService {
         return billRepository.findById(id);
     }
 
+    /** Tên khoản thu dùng trong thông báo, VD "Khoản thu phí cố định". */
+    static String billName(Bill bill) {
+        return bill.getBillType() == null ? "Khoản thu" : "Khoản thu " + bill.getBillType().getLabelVi();
+    }
+
     private void sendBillNotification(Bill bill) {
         Apartment apartment = apartmentRepository.findByApartmentNumber(bill.getApartmentNumber());
         if (apartment == null || apartment.getResidentIds() == null || apartment.getResidentIds().isEmpty()) {
@@ -355,8 +365,8 @@ public class BillService {
         List<Resident> residents = residentRepository.findAllById(apartment.getResidentIds());
 
         String notificationMessage = String.format(com.example.demo.util.VnFormat.VN, 
-                "Khoản thu mới (%s) cho căn hộ %s. Số tiền: %,.0f VNĐ. Hạn thanh toán: %s",
-                bill.getBillType() == null ? "khoản thu" : bill.getBillType().getLabelVi(),
+                "%s mới cho căn hộ %s. Số tiền: %,.0f VNĐ. Hạn thanh toán: %s",
+                billName(bill),
                 bill.getApartmentNumber(),
                 bill.getAmount(),
                 bill.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
@@ -388,9 +398,9 @@ public class BillService {
 
             Set<Long> residentIds = apartment.getResidentIds();
             String reminderMessage = String.format(com.example.demo.util.VnFormat.VN, 
-                    "NHẮC NHỞ THANH TOÁN: Khoản thu (%s) cho căn hộ %s sắp đến hạn. " +
+                    "NHẮC NHỞ THANH TOÁN: %s cho căn hộ %s sắp đến hạn. " +
                     "Số tiền: %,.0f VNĐ. Hạn thanh toán: %s. Vui lòng thanh toán đúng hạn!",
-                    bill.getBillType() == null ? "khoản thu" : bill.getBillType().getLabelVi(),
+                    billName(bill),
                     bill.getApartmentNumber(),
                     bill.getAmount(),
                     bill.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
@@ -445,8 +455,8 @@ public class BillService {
         List<Resident> residents = residentRepository.findAllById(apartment.getResidentIds());
 
         String notificationMessage = String.format(com.example.demo.util.VnFormat.VN, 
-                "Thanh toán thành công! Khoản thu (%s) cho căn hộ %s đã được thanh toán. Số tiền: %,.0f VNĐ.",
-                bill.getBillType() == null ? "khoản thu" : bill.getBillType().getLabelVi(),
+                "Thanh toán thành công! %s cho căn hộ %s đã được thanh toán. Số tiền: %,.0f VNĐ.",
+                billName(bill),
                 bill.getApartmentNumber(),
                 bill.getAmount()
         );
@@ -469,9 +479,9 @@ public class BillService {
         Apartment apartment = apartmentRepository.findByApartmentNumber(bill.getApartmentNumber());
         double due = bill.getAmount() == null ? 0 : bill.getAmount();
         String message = String.format(com.example.demo.util.VnFormat.VN,
-                "CHƯA THANH TOÁN ĐỦ: Khoản thu (%s) căn hộ %s nhận được %,.0f VNĐ, số phải nộp là %,.0f VNĐ (%s %,.0f VNĐ). "
+                "CHƯA THANH TOÁN ĐỦ: %s căn hộ %s nhận được %,.0f VNĐ, số phải nộp là %,.0f VNĐ, %s %,.0f VNĐ. "
                         + "Mã giao dịch %s. Vui lòng liên hệ Ban quản lý để được hoàn tiền hoặc nộp bù.",
-                bill.getBillType() == null ? "khoản thu" : bill.getBillType().getLabelVi(),
+                billName(bill),
                 bill.getApartmentNumber(), received, due,
                 received < due ? "thiếu" : "thừa", Math.abs(due - received),
                 transactionId == null || transactionId.isBlank() ? "không rõ" : transactionId);

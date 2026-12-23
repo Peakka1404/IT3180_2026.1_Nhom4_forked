@@ -1,19 +1,27 @@
 // Hiển thị nội dung thông báo theo ngôn ngữ đang chọn.
 // Backend lưu thông báo bằng tiếng Việt; hàm này:
-//  - sửa các thông báo cũ còn ghi mã kỹ thuật (VD "Hóa đơn FIXED_COST mới ...")
+//  - viết lại các thông báo cũ còn ghi mã kỹ thuật (VD "Hóa đơn FIXED_COST mới ...")
+//    hoặc ghi loại phí trong ngoặc (VD "Khoản thu mới (phí cố định) ...") theo mẫu hiện tại
 //  - dịch các mẫu thông báo tự động sang tiếng Anh khi giao diện ở chế độ English.
 
 const BILL_TYPES = {
   FIXED_COST: ['phí cố định', 'fixed cost'],
   SERVICE_COST: ['phí dịch vụ', 'service fee'],
-  CONTRIBUTION: ['khoản đóng góp', 'contribution'],
+  CONTRIBUTION: ['đóng góp', 'contribution'],
   ELECTRICITY: ['tiền điện', 'electricity'],
   WATER: ['tiền nước', 'water'],
-  OTHER: ['khoản thu khác', 'other charge'],
+  OTHER: ['khác', 'other'],
 };
 
-const typeFromVi = (label) =>
-  Object.values(BILL_TYPES).find(([vi]) => vi === label.trim().toLowerCase());
+// Nhãn trong thông báo cũ -> mã loại; "khoản thu" là khoản không có loại
+const OLD_LABELS = { 'khoản đóng góp': 'CONTRIBUTION', 'khoản thu khác': 'OTHER' };
+
+const TYPE = Object.values(BILL_TYPES).map(([vi]) => vi).join('|');
+
+const typeFromVi = (label) => {
+  const key = label.trim().toLowerCase();
+  return BILL_TYPES[OLD_LABELS[key]] || Object.values(BILL_TYPES).find(([vi]) => vi === key);
+};
 
 // "FIXED_COST" hoặc "phí cố định" -> nhãn theo ngôn ngữ
 const billType = (raw, en) => {
@@ -22,6 +30,14 @@ const billType = (raw, en) => {
   if (!pair) return raw;
   return en ? pair[1] : pair[0];
 };
+
+const hasType = (raw) => Boolean(raw) && raw.trim().toLowerCase() !== 'khoản thu';
+
+// "Khoản thu phí cố định" / "fixed cost charge"
+const billName = (raw) => (hasType(raw) ? `Khoản thu ${billType(raw, false)}` : 'Khoản thu');
+const billNameEn = (raw) => (hasType(raw) ? `${billType(raw, true)} charge` : 'charge');
+
+const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 
 const COMPLAINT_STATUS_EN = {
   'Đang chờ xử lý': 'Pending',
@@ -53,33 +69,39 @@ const RULES = [
     re: /^Tài khoản mới chờ duyệt: (.+) \((.+?)\), căn hộ (.+)\. Vào Quản lý tài khoản để kích hoạt\.$/,
     en: (m) => `New account awaiting approval: ${m[1]} (${m[2]}), apartment ${m[3] === 'chưa chọn căn hộ' ? 'not selected' : m[3]}. Open Account management to activate it.`,
   },
-  // Khoản thu mới theo loại (mẫu mới và mẫu cũ còn mã kỹ thuật)
+  // Khoản thu mới theo loại (mẫu hiện tại, mẫu cũ có ngoặc và mẫu cũ còn mã kỹ thuật)
   {
-    re: /^(?:Khoản thu mới \((.+?)\)|(?:Hóa|Hoá) đơn ([A-Z_]+) mới) cho căn hộ (\S+)\. Số tiền: (.+?) VNĐ\. Hạn thanh toán: (.+)$/,
-    vi: (m) => `Khoản thu mới (${billType(m[1] || m[2], false)}) cho căn hộ ${m[3]}. Số tiền: ${m[4]} VNĐ. Hạn thanh toán: ${m[5]}`,
-    en: (m) => `New ${billType(m[1] || m[2], true)} charge for apartment ${m[3]}. Amount: ${m[4]} VND. Due date: ${m[5]}`,
+    re: new RegExp(`^(?:Khoản thu(?: (${TYPE}))? mới|Khoản thu mới \\((.+?)\\)|(?:Hóa|Hoá) đơn ([A-Z_]+) mới) cho căn hộ (\\S+)\\. Số tiền: (.+?) VNĐ\\. Hạn thanh toán: (.+)$`),
+    vi: (m) => `${billName(m[1] || m[2] || m[3])} mới cho căn hộ ${m[4]}. Số tiền: ${m[5]} VNĐ. Hạn thanh toán: ${m[6]}`,
+    en: (m) => `New ${billNameEn(m[1] || m[2] || m[3])} for apartment ${m[4]}. Amount: ${m[5]} VND. Due date: ${m[6]}`,
   },
   // Khoản thu điện/nước tạo hàng loạt
   {
-    re: /^(?:Khoản thu mới: (.+?)\. Số tiền: (.+?) VNĐ\.|(?:Hóa|Hoá) đơn mới: (.+) - (.+?) VND)$/,
-    vi: (m) => `Khoản thu mới: ${m[1] || m[3]}. Số tiền: ${m[2] || Number(m[4]).toLocaleString('vi-VN')} VNĐ.`,
+    re: /^(?:Khoản thu (?:mới: )?(.+?)\. Số tiền: ([\d.,]+) VNĐ\.|(?:Hóa|Hoá) đơn mới: (.+) - (.+?) VND)$/,
+    vi: (m) => `Khoản thu ${lowerFirst(m[1] || m[3])}. Số tiền: ${m[2] || Number(m[4]).toLocaleString('vi-VN')} VNĐ.`,
     en: (m) => `New charge: ${describe(m[1] || m[3], true)}. Amount: ${m[2] || Number(m[4]).toLocaleString('vi-VN')} VND.`,
   },
   // Nhắc hạn thanh toán khoản thu / hóa đơn tổng hợp
   {
-    re: /^NHẮC NHỞ THANH TOÁN: (?:Khoản thu \((.+?)\)|Hóa đơn tổng hợp (\S+)|Hóa đơn ([A-Z_]+)) cho căn hộ (\S+) sắp đến hạn\. Số tiền: (.+?) VNĐ\. Hạn thanh toán: (.+?)\. Vui lòng thanh toán đúng hạn!$/,
+    re: /^NHẮC NHỞ THANH TOÁN: (?:Khoản thu(?: \(?(.+?)\)?)?|Hóa đơn tổng hợp (\S+)|Hóa đơn ([A-Z_]+)) cho căn hộ (\S+) sắp đến hạn\. Số tiền: (.+?) VNĐ\. Hạn thanh toán: (.+?)\. Vui lòng thanh toán đúng hạn!$/,
     vi: (m) => m[2]
       ? `NHẮC NHỞ THANH TOÁN: Hóa đơn tổng hợp ${m[2]} cho căn hộ ${m[4]} sắp đến hạn. Số tiền: ${m[5]} VNĐ. Hạn thanh toán: ${m[6]}. Vui lòng thanh toán đúng hạn!`
-      : `NHẮC NHỞ THANH TOÁN: Khoản thu (${billType(m[1] || m[3], false)}) cho căn hộ ${m[4]} sắp đến hạn. Số tiền: ${m[5]} VNĐ. Hạn thanh toán: ${m[6]}. Vui lòng thanh toán đúng hạn!`,
-    en: (m) => `PAYMENT REMINDER: ${m[2] ? `invoice ${m[2]}` : `${billType(m[1] || m[3], true)} charge`} for apartment ${m[4]} is almost due. Amount: ${m[5]} VND. Due date: ${m[6]}. Please pay on time!`,
+      : `NHẮC NHỞ THANH TOÁN: ${billName(m[1] || m[3])} cho căn hộ ${m[4]} sắp đến hạn. Số tiền: ${m[5]} VNĐ. Hạn thanh toán: ${m[6]}. Vui lòng thanh toán đúng hạn!`,
+    en: (m) => `PAYMENT REMINDER: ${m[2] ? `invoice ${m[2]}` : billNameEn(m[1] || m[3])} for apartment ${m[4]} is almost due. Amount: ${m[5]} VND. Due date: ${m[6]}. Please pay on time!`,
   },
   // Thanh toán thành công
   {
-    re: /^Thanh toán thành công! (?:Khoản thu \((.+?)\)|Hóa đơn tổng hợp (\S+)|Hóa đơn ([A-Z_]+)) cho căn hộ (\S+) đã được thanh toán\. Số tiền: (.+?) VNĐ\.$/,
+    re: /^Thanh toán thành công! (?:Khoản thu(?: \(?(.+?)\)?)?|Hóa đơn tổng hợp (\S+)|Hóa đơn ([A-Z_]+)) cho căn hộ (\S+) đã được thanh toán\. Số tiền: (.+?) VNĐ\.$/,
     vi: (m) => m[2]
       ? `Thanh toán thành công! Hóa đơn tổng hợp ${m[2]} cho căn hộ ${m[4]} đã được thanh toán. Số tiền: ${m[5]} VNĐ.`
-      : `Thanh toán thành công! Khoản thu (${billType(m[1] || m[3], false)}) cho căn hộ ${m[4]} đã được thanh toán. Số tiền: ${m[5]} VNĐ.`,
-    en: (m) => `Payment successful! ${m[2] ? `Invoice ${m[2]}` : `The ${billType(m[1] || m[3], true)} charge`} for apartment ${m[4]} has been paid. Amount: ${m[5]} VND.`,
+      : `Thanh toán thành công! ${billName(m[1] || m[3])} cho căn hộ ${m[4]} đã được thanh toán. Số tiền: ${m[5]} VNĐ.`,
+    en: (m) => `Payment successful! ${m[2] ? `Invoice ${m[2]}` : `The ${billNameEn(m[1] || m[3])}`} for apartment ${m[4]} has been paid. Amount: ${m[5]} VND.`,
+  },
+  // Chuyển khoản thiếu hoặc thừa
+  {
+    re: /^CHƯA THANH TOÁN ĐỦ: (?:Khoản thu(?: \(?(.+?)\)?)?|Hóa đơn tổng hợp (\S+)) căn hộ (\S+) nhận được (.+?) VNĐ, số phải nộp là (.+?) VNĐ(?:, | \()(thiếu|thừa) (.+?) VNĐ\)?\. Mã giao dịch (.+)\. Vui lòng liên hệ Ban quản lý để được hoàn tiền hoặc nộp bù\.$/,
+    vi: (m) => `CHƯA THANH TOÁN ĐỦ: ${m[2] ? `Hóa đơn tổng hợp ${m[2]}` : billName(m[1])} căn hộ ${m[3]} nhận được ${m[4]} VNĐ, số phải nộp là ${m[5]} VNĐ, ${m[6]} ${m[7]} VNĐ. Mã giao dịch ${m[8]}. Vui lòng liên hệ Ban quản lý để được hoàn tiền hoặc nộp bù.`,
+    en: (m) => `INCORRECT PAYMENT: ${m[2] ? `invoice ${m[2]}` : billNameEn(m[1])} for apartment ${m[3]} received ${m[4]} VND, amount due ${m[5]} VND, ${m[6] === 'thiếu' ? 'short by' : 'over by'} ${m[7]} VND. Transaction ${m[8] === 'không rõ' ? 'unknown' : m[8]}. Please contact the management board for a refund or to pay the difference.`,
   },
   {
     re: /^Hóa đơn tổng hợp mới cho căn hộ (\S+)\. Số tiền: (.+?) VNĐ\. Vui lòng thanh toán\.$/,

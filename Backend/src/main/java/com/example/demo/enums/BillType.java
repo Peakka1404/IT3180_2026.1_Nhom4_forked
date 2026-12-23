@@ -3,12 +3,12 @@ package com.example.demo.enums;
 public enum BillType {
     FIXED_COST("phí cố định"),
     SERVICE_COST("phí dịch vụ"),
-    CONTRIBUTION("khoản đóng góp"),
+    CONTRIBUTION("đóng góp"),
     ELECTRICITY("tiền điện"),
     WATER("tiền nước"),
-    OTHER("khoản thu khác");
+    OTHER("khác");
 
-    /** Tên tiếng Việt dùng trong thông báo gửi cư dân. */
+    /** Tên tiếng Việt, đứng sau chữ "Khoản thu" trong thông báo gửi cư dân. */
     private final String labelVi;
 
     BillType(String labelVi) {

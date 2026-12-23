@@ -119,7 +119,7 @@ public class UtilityBillBatchController {
                         for (Long residentId : apartment.getResidentIds()) {
                             notificationService.createNotification(
                                     residentId,
-                                    String.format(com.example.demo.util.VnFormat.VN, "Khoản thu mới: %s. Số tiền: %,.0f VNĐ.", bill.getDescription(), bill.getAmount()),
+                                    String.format(com.example.demo.util.VnFormat.VN, "Khoản thu %s. Số tiền: %,.0f VNĐ.", noticeName(bill), bill.getAmount()),
                                     "Bill: " + bill.getDescription(),
                                     "/bills/" + bill.getId() + "/payment"
                             );
@@ -164,6 +164,12 @@ public class UtilityBillBatchController {
         }
     }
 
+    /** Mô tả trong thông báo: "Tiền điện tháng …" -> "tiền điện tháng …", đứng sau chữ "Khoản thu". */
+    static String noticeName(Bill bill) {
+        String d = bill.getDescription();
+        return d.substring(0, 1).toLowerCase() + d.substring(1);
+    }
+
     /** Khoản điện/nước của căn hộ đã được tạo trong cùng tháng chưa (chống tạo trùng khi bấm lại). */
     static boolean alreadyBilled(List<Bill> existing, String apartmentNumber, BillType type, LocalDate month) {
         for (Bill b : existing) {
@@ -189,7 +195,8 @@ public class UtilityBillBatchController {
     private void addUtilityBill(List<Bill> newBills, List<String> skipped, List<Bill> existing, String apartmentNumber,
                                 BillType type, double usage, Long unitPrice, String label, String unit,
                                 LocalDate today, LocalDate dueDate) {
-        if (usage <= 0) return;
+        // Không dùng, hoặc đơn giá đang là 0: không tạo khoản thu 0đ
+        if (usage <= 0 || roundVnd(usage, unitPrice) <= 0) return;
         if (alreadyBilled(existing, apartmentNumber, type, today)) {
             skipped.add(label.toLowerCase() + " căn " + apartmentNumber);
             return;
