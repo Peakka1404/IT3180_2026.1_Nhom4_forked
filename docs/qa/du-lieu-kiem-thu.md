@@ -14,9 +14,9 @@
 |---|---|---|---|---|---|
 | `admin` | `1234567890` | ADMIN (super admin) | – | Hoạt động | Quản trị toàn quyền |
 | `ketoan` | `Ketoan@123` | ADMIN | – | Hoạt động | Kiểm tra quyền của ADMIN thường (TH-08) |
-| `cudan01` | `Cudan01@123` | USER | `A0012` | Hoạt động | Cư dân một căn hộ |
-| `cudan02` | `Cudan02@123` | USER | `A0023`, `A0024` | Hoạt động | Cư dân nhiều căn hộ |
-| `cudankhoa` | `Cudankhoa@123` | USER | – | Đã vô hiệu hóa | Kiểm tra đăng nhập bị chặn (CN-05) |
+| `cudan01` | `Cudan@123` | USER | `A0012` | Hoạt động | Cư dân một căn hộ |
+| `cudan02` | `Cudan@123` | USER | `A0023`, `A0024` | Hoạt động | Cư dân nhiều căn hộ |
+| `cudan09` | `Cudan@123` | USER | – | Đã vô hiệu hóa | Kiểm tra đăng nhập bị chặn (CN-05) |
 
 Email của tài khoản mẫu dùng tên miền `bluemoon.test`, nên OTP không bao giờ gửi tới hộp thư thật.
 

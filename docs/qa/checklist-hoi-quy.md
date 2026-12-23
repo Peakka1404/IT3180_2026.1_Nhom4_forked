@@ -13,7 +13,7 @@ Dùng sau mỗi lần sửa lỗi hoặc trước mỗi lần bàn giao. Ngườ
 | A1 | Lấy mã mới nhất của nhánh `main`, ghi lại mã commit vào báo cáo | ✅ `4ffb52e` | ✅ `5ec2491` |
 | A2 | `./mvnw test` trong `Backend` báo `BUILD SUCCESS`, không có test lỗi | ✅ 9/9 | ✅ 9/9 |
 | A3 | Khởi động SMTP giả `python scripts/smtp_stub.py <mail.log>` | ✅ | ✅ |
-| A4 | Khởi động backend với database mới; log có dòng tạo tài khoản mẫu `ketoan`, `cudan01`, `cudan02`, `cudankhoa` | ✅ | ✅ |
+| A4 | Khởi động backend với database mới; log có dòng tạo tài khoản mẫu `ketoan`, `cudan01`, `cudan02`, `cudan09` | ✅ | ✅ |
 | A5 | Chạy `python docs/qa/tu-dong/kiem_thu_api.py <mail.log> <ket-qua.json> <địa chỉ backend>`, lưu đầu ra làm bằng chứng | ✅ 33/38 | ✅ 38/38 |
 | A6 | Frontend `npm start`, đăng nhập được bằng `admin` | ✅ | ✅ |
 

@@ -49,7 +49,7 @@ class AccessControlTest {
 
     @Test
     void residentCannotUseAdminEndpoints() throws Exception {
-        String token = "Bearer " + login("cudan01", "Cudan01@123");
+        String token = "Bearer " + login("cudan01", "Cudan@123");
 
         mockMvc.perform(get("/admin/home").header("Authorization", token)).andExpect(status().isForbidden());
         mockMvc.perform(get("/api/apartments/list").header("Authorization", token)).andExpect(status().isForbidden());

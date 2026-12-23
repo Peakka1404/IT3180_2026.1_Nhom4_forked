@@ -19,7 +19,7 @@ Mức ưu tiên: **C** (cao), **TB** (trung bình), **T** (thấp).
 | Mã | Tên | Bước và dữ liệu | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|:---:|
 | CN-04 | Đăng nhập đúng nhận JWT | `POST /api/auth/login` với `admin` và `cudan01` | 200, JWT gồm 3 phần; vai trò trong token là `ROLE_ADMIN` và `ROLE_USER` | C |
-| CN-05 | Sai mật khẩu hoặc tài khoản bị khóa | Đăng nhập `cudan01` mật khẩu sai; đăng nhập `cudankhoa` (đã vô hiệu hóa) đúng mật khẩu | Cả hai trả 401, không có token | C |
+| CN-05 | Sai mật khẩu hoặc tài khoản bị khóa | Đăng nhập `cudan01` mật khẩu sai; đăng nhập `cudan09` (đã vô hiệu hóa) đúng mật khẩu | Cả hai trả 401, không có token | C |
 | CN-06 | Đổi mật khẩu cần mật khẩu cũ | `qa_cn01` gọi `POST /api/user/change-password` với mật khẩu cũ sai, rồi với mật khẩu cũ đúng và mật khẩu mới `MoiMoi@123` | Lần sai trả 400 `error_wrong_old_password`; lần đúng 200; mật khẩu mới đăng nhập được, mật khẩu cũ không | C |
 | CN-07 | Quên mật khẩu, đặt lại bằng OTP | `POST /api/auth/forgot-password` cho `qa_cn03`; lấy OTP gửi tới `qa.cn03@bluemoon.test`; `POST /api/auth/reset-password` với mật khẩu mới `DatLai@123` | 200 "Password changed successfully"; mật khẩu mới đăng nhập được, mật khẩu cũ không | C |
 | CN-08 | Không dùng OTP của email khác để đặt lại | Lấy OTP đăng ký gửi tới `qa.cn08@bluemoon.test`, rồi gửi `reset-password` cho `cudan02` kèm email và OTP đó | 400; mật khẩu của `cudan02` không đổi | C |
@@ -53,7 +53,7 @@ Mức ưu tiên: **C** (cao), **TB** (trung bình), **T** (thấp).
 | Mã | Tên | Bước và dữ liệu | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|:---:|
 | CN-18 | Lọc theo tầng, loại, trạng thái | `GET /api/apartments/filter?floors=1&type=KIOT&status=VACANT` | Trả đúng 5 căn hộ tầng 1: `A0001`–`A0005` | TB |
-| CN-19 | Xem cư dân trong căn hộ | `GET /api/admin/apartment-list/residents/{id}` của `A0023` | Trả đúng một cư dân "Nguyễn Thị C" (`cudan02`) | TB |
+| CN-19 | Xem cư dân trong căn hộ | `GET /api/admin/apartment-list/residents/{id}` của `A0023` | Trả đúng một cư dân "Lê Thị Thu Hằng" (`cudan02`) | TB |
 
 ## US05 – Bảng đơn giá
 

@@ -35,7 +35,7 @@ class GoogleTokenVerifierTest {
         info.put("exp", String.valueOf(Instant.now().getEpochSecond() + 600));
         info.put("email", "CuDan01@Gmail.com");
         info.put("email_verified", "true");
-        info.put("name", "Phạm Văn B");
+        info.put("name", "Trần Quốc Bảo");
         return info;
     }
 
@@ -43,7 +43,7 @@ class GoogleTokenVerifierTest {
     void acceptsValidTokenAndNormalisesEmail() {
         GoogleTokenVerifier.GoogleUser user = verifierReturning(validInfo()).verify("token");
         assertEquals("cudan01@gmail.com", user.email());
-        assertEquals("Phạm Văn B", user.name());
+        assertEquals("Trần Quốc Bảo", user.name());
     }
 
     @Test

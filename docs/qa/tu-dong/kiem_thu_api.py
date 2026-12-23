@@ -30,9 +30,9 @@ YESTERDAY = (TODAY - datetime.timedelta(days=1)).isoformat()
 
 ADMIN = ("admin", "1234567890")
 KETOAN = ("ketoan", "Ketoan@123")
-CUDAN01 = ("cudan01", "Cudan01@123")
-CUDAN02 = ("cudan02", "Cudan02@123")
-CUDANKHOA = ("cudankhoa", "Cudankhoa@123")
+CUDAN01 = ("cudan01", "Cudan@123")
+CUDAN02 = ("cudan02", "Cudan@123")
+CUDANKHOA = ("cudan09", "Cudan@123")
 
 
 # ---------------------------------------------------------------- HTTP helpers
@@ -338,7 +338,7 @@ def cn19():
     apt_id = apartments_by_number(admin())["A0023"]["id"]
     status, body = http("GET", f"/api/admin/apartment-list/residents/{apt_id}", token=admin())
     names = sorted(r.get("fullName") for r in body) if status == 200 else []
-    return status == 200 and names == ["Nguyễn Thị C"], f"{status} cư dân của A0023: {names}"
+    return status == 200 and names == ["Lê Thị Thu Hằng"], f"{status} cư dân của A0023: {names}"
 
 
 @case("CN-20", "Lưu bảng đơn giá, gồm phí gửi xe theo tháng và theo giờ")

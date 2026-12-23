@@ -28,9 +28,9 @@ public class AdminUserInitializer implements CommandLineRunner {
     public void run(String... args) {
         if (!userRepository.existsByName("admin")) {
             Resident adminResident = new Resident();
-            adminResident.setFullName("Nguyễn Đình Nam Khánh");
+            adminResident.setFullName("Quản trị viên");
             adminResident.setPhone("0123456789");
-            adminResident.setEmail("admin@gmail.com");
+            adminResident.setEmail("admin@bluemoon.test");
             residentRepository.save(adminResident);
 
             User adminUser = new User();

@@ -21,6 +21,7 @@ import java.util.Set;
  * Tạo sẵn tài khoản mẫu cho từng vai trò để kiểm thử (Kế toán, cư dân, tài khoản bị khóa).
  * Chỉ tạo tài khoản chưa tồn tại, nên chạy lại nhiều lần không bị trùng.
  * Tắt khi triển khai thật bằng biến môi trường SEED_DEMO_ACCOUNTS=false.
+ * Tên đăng nhập, họ tên và mật khẩu trùng với dữ liệu trên bản đang chạy (database Aiven).
  * Danh sách tài khoản và mật khẩu được ghi trong README (mục "Tài khoản mẫu").
  */
 @Component
@@ -35,14 +36,14 @@ public class DemoAccountInitializer implements CommandLineRunner {
     }
 
     static final List<DemoAccount> ACCOUNTS = List.of(
-            new DemoAccount("ketoan", "Ketoan@123", "ADMIN", "Nguyễn Văn A", 35,
+            new DemoAccount("ketoan", "Ketoan@123", "ADMIN", "Lương Thị Hồng Nhung", 35,
                     "0901000002", "ketoan@bluemoon.test", Set.of(), ResidentStatus.THUONGTRU, true),
-            new DemoAccount("cudan01", "Cudan01@123", "USER", "Phạm Văn B", 42,
+            new DemoAccount("cudan01", "Cudan@123", "USER", "Trần Quốc Bảo", 42,
                     "0901000003", "cudan01@bluemoon.test", Set.of("A0012"), ResidentStatus.THUONGTRU, true),
-            new DemoAccount("cudan02", "Cudan02@123", "USER", "Nguyễn Thị C", 29,
+            new DemoAccount("cudan02", "Cudan@123", "USER", "Lê Thị Thu Hằng", 29,
                     "0901000004", "cudan02@bluemoon.test", Set.of("A0023", "A0024"), ResidentStatus.TAMTRU, true),
-            new DemoAccount("cudankhoa", "Cudankhoa@123", "USER", "Trần Văn D", 50,
-                    "0901000005", "cudankhoa@bluemoon.test", Set.of(), ResidentStatus.TAMVANG, false)
+            new DemoAccount("cudan09", "Cudan@123", "USER", "Đặng Quang Huy", 50,
+                    "0901000005", "cudan09@bluemoon.test", Set.of(), ResidentStatus.TAMVANG, false)
     );
 
     @Value("${app.seed.demo-accounts:true}")

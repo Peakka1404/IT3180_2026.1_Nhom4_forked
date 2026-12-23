@@ -48,7 +48,7 @@ class ParkingAndPaymentNoticeTest {
 
     @Test
     void residentChoosesTheRentalStartDate() throws Exception {
-        String token = login("cudan01", "Cudan01@123");
+        String token = login("cudan01", "Cudan@123");
         ParkingLot lot = freeLot();
         LocalDate start = LocalDate.now().plusDays(3);
         LocalDate end = start.plusDays(40);
@@ -66,7 +66,7 @@ class ParkingAndPaymentNoticeTest {
 
     @Test
     void rentalRejectsPastStartOrEndBeforeStart() throws Exception {
-        String token = login("cudan01", "Cudan01@123");
+        String token = login("cudan01", "Cudan@123");
         ParkingLot lot = freeLot();
         LocalDate today = LocalDate.now();
 
@@ -101,7 +101,7 @@ class ParkingAndPaymentNoticeTest {
 
         // Đọc thông báo đúng như cư dân nhìn thấy trên hệ thống
         String body = mockMvc.perform(get("/api/notifications/check")
-                        .header("Authorization", login("cudan01", "Cudan01@123")))
+                        .header("Authorization", login("cudan01", "Cudan@123")))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(body).contains("Thanh toán thành công!").contains("123.000");
     }

@@ -66,21 +66,39 @@ Giao diện mở tại `http://localhost:3000`. `--legacy-peer-deps` tránh lỗ
 
 ### Tài khoản mẫu
 
-Lần chạy đầu, backend tự tạo bảng và các tài khoản dưới đây để kiểm thử từng vai trò. Tài khoản nào đã có thì không tạo lại.
+Các tài khoản dưới đây đăng nhập được cả trên trang đang chạy (https://bluemoon-se04.vercel.app) lẫn khi chạy trên máy với database mới. Chỉ căn hộ của cư dân là khác nhau, vì hai nơi dùng dữ liệu căn hộ khác nhau.
 
-| Vai trò | Tên đăng nhập | Mật khẩu ban đầu | Họ tên | Căn hộ | Ghi chú |
-|---|---|---|---|---|---|
-| Ban quản lý (`ADMIN`) | `admin` | `1234567890` | Nguyễn Đình Nam Khánh | – | Super admin, khóa được cả tài khoản `ADMIN` khác |
-| Kế toán (`ADMIN`) | `ketoan` | `Ketoan@123` | Nguyễn Văn A | – | Quyền quản trị, không khóa được tài khoản `ADMIN` khác |
-| Cư dân (`USER`) | `cudan01` | `Cudan01@123` | Phạm Văn B | `A0012` | Thường trú |
-| Cư dân (`USER`) | `cudan02` | `Cudan02@123` | Nguyễn Thị C | `A0023`, `A0024` | Tạm trú, ở hai căn hộ |
-| Cư dân bị khóa (`USER`) | `cudankhoa` | `Cudankhoa@123` | Trần Văn D | – | Đã vô hiệu hóa, dùng để kiểm thử đăng nhập bị từ chối |
+| Vai trò | Tên đăng nhập | Mật khẩu | Họ tên | Căn hộ trên trang đang chạy | Căn hộ khi chạy trên máy | Ghi chú |
+|---|---|---|---|---|---|---|
+| Ban quản lý (`ADMIN`) | `admin` | `1234567890` | Quản trị viên | – | – | Super admin, khóa được cả tài khoản `ADMIN` khác |
+| Kế toán (`ADMIN`) | `ketoan` | `Ketoan@123` | Lương Thị Hồng Nhung | – | – | Quyền quản trị, không khóa được tài khoản `ADMIN` khác |
+| Cư dân (`USER`) | `cudan01` | `Cudan@123` | Trần Quốc Bảo | `0601` | `A0012` | |
+| Cư dân (`USER`) | `cudan02` | `Cudan@123` | Lê Thị Thu Hằng | `0603` | `A0023`, `A0024` | Trên máy: cư dân ở hai căn hộ |
+| Cư dân bị khóa (`USER`) | `cudan09` | `Cudan@123` | Đặng Quang Huy | `2302` | – | Đã vô hiệu hóa, dùng để kiểm thử đăng nhập bị từ chối |
 
-Email của các tài khoản mẫu dùng tên miền `bluemoon.test` (riêng `admin` là `admin@gmail.com`), nên OTP của chúng không tới hộp thư thật nào. Khi gắn cư dân vào căn hộ, hệ thống chuyển căn hộ sang trạng thái `RENT` và tạo sẵn các khoản phí căn hộ, dịch vụ, quản lý, nên cư dân mẫu đăng nhập vào là có khoản thu để xem. Khi triển khai thật, đặt `SEED_DEMO_ACCOUNTS=false` để không tạo tài khoản mẫu, và đổi mật khẩu `admin` ngay sau lần đăng nhập đầu.
+Trang đang chạy còn có các cư dân sau, đều dùng mật khẩu `Cudan@123`:
 
-Ngoài các tài khoản mẫu, cư dân tự đăng ký ở màn hình **Sign Up** (liên kết **Create an Account** ở màn hình đăng nhập) rồi nhập OTP gửi về email, hoặc Ban quản lý thêm tài khoản ở màn hình **Resident Management**. Khi đăng ký cần tên đăng nhập chưa dùng, họ tên, tuổi (1–120), số điện thoại 10 chữ số và email chưa dùng; số căn hộ không bắt buộc, nhưng nếu nhập thì phải có trong hệ thống. Mật khẩu dài 8–16 ký tự, có chữ hoa, chữ thường, chữ số, ký tự đặc biệt và không chứa khoảng trắng. Phiên đăng ký hết hạn sau 5 phút nên cần nhập OTP trong thời gian này.
+| Tên đăng nhập | Họ tên | Căn hộ |
+|---|---|---|
+| `cudan03` | Phạm Minh Tuấn | `0804` |
+| `cudan04` | Đỗ Ngọc Ánh | `1002` |
+| `cudan05` | Vũ Đức Thắng | `1201`, `1202` |
+| `cudan06` | Hoàng Thị Mai Lan | `1503` |
+| `cudan07` | Bùi Văn Hùng | `1704` |
+| `cudan08` | Ngô Thanh Hương | `2001` |
+| `cudan10` | Phan Thị Kim Oanh | `2604` |
+| `cudan11` | Trịnh Văn Long | `2903` |
+| `cudan12` | Lý Hoàng Nam | `3001` |
+| `cudan13` | Mai Thị Thanh Tâm | `K103` |
+| `cudan14` | Cao Văn Phúc | `K105` |
 
-Màn hình đăng nhập nhận **tên đăng nhập** và mật khẩu (không đăng nhập bằng email hay số điện thoại). Ban quản lý được chuyển tới trang quản trị, cư dân tới trang cá nhân. Phiên đăng nhập (JWT) hết hạn sau 1 giờ. Người dùng có thể chọn **Forgot password?** ở màn hình đăng nhập để nhập tên đăng nhập; OTP được gửi tới email đã đăng ký của tài khoản đó, và ở bước đặt lại phải nhập đúng email này. OTP có hiệu lực 5 phút, chỉ dùng được một lần và bị hủy sau 3 lần nhập sai; mỗi email được yêu cầu tối đa 3 OTP trong 15 phút. Khi đã đăng nhập, thao tác **Change password** ở trang cá nhân yêu cầu mật khẩu hiện tại.
+Khi chạy trên máy, backend tự tạo các tài khoản ở bảng đầu trong lần chạy đầu tiên; tài khoản nào đã có thì giữ nguyên, kể cả họ tên và mật khẩu. Nếu database trên máy được tạo từ phiên bản cũ, hãy [khởi tạo lại dữ liệu](#khởi-tạo-lại-dữ-liệu) để có đúng danh sách này. Trang đang chạy đặt `SEED_DEMO_ACCOUNTS=false` nên không tự tạo thêm tài khoản.
+
+Email của các tài khoản mẫu dùng tên miền `bluemoon.test`, nên OTP của chúng không tới hộp thư thật nào. Khi gắn cư dân vào căn hộ, hệ thống chuyển căn hộ sang trạng thái `RENT` và tạo sẵn các khoản phí căn hộ, dịch vụ, quản lý, nên cư dân mẫu đăng nhập vào là có khoản thu để xem.
+
+Ngoài các tài khoản mẫu, cư dân tự đăng ký ở màn hình **Đăng ký** (liên kết **Tạo tài khoản mới** ở màn hình đăng nhập), nhập OTP gửi về email rồi chờ Ban quản lý duyệt; hoặc Ban quản lý thêm tài khoản ở màn hình **Quản lý cư dân**. Khi đăng ký cần tên đăng nhập chưa dùng, họ tên, tuổi (1–120), số điện thoại 10 chữ số, email chưa dùng và căn hộ đang ở (chọn trong danh sách). Mật khẩu dài 8–16 ký tự, có chữ hoa, chữ thường, chữ số, ký tự đặc biệt và không chứa khoảng trắng. Phiên đăng ký hết hạn sau 5 phút nên cần nhập OTP trong thời gian này.
+
+Màn hình đăng nhập nhận **tên đăng nhập** và mật khẩu (không đăng nhập bằng email hay số điện thoại). Ban quản lý được chuyển tới trang quản trị, cư dân tới trang cá nhân. Phiên đăng nhập (JWT) hết hạn sau 1 giờ. Người dùng có thể chọn **Quên mật khẩu?** ở màn hình đăng nhập để nhập tên đăng nhập; OTP được gửi tới email đã đăng ký của tài khoản đó, và ở bước đặt lại phải nhập đúng email này. OTP có hiệu lực 5 phút, chỉ dùng được một lần và bị hủy sau 3 lần nhập sai; mỗi email được yêu cầu tối đa 3 OTP trong 15 phút. Khi đã đăng nhập, thao tác **Đổi mật khẩu** ở trang cá nhân yêu cầu mật khẩu hiện tại.
 
 ## Khởi tạo lại dữ liệu
 
