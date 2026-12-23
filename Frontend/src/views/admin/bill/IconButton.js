@@ -45,8 +45,8 @@ const ActionsCell = ({ row, setData, toast, handleEdit, handleView }) => {
       }, 1000);
 
       toast({
-        title: tr('Đã xóa hóa đơn', 'Bill deleted'),
-        description: tr(`Hóa đơn có ID: ${row.id} đã được xóa thành công.`, `Bill with ID: ${row.id} has been deleted successfully.`),
+        title: tr('Đã xóa khoản thu', 'Bill deleted'),
+        description: tr(`Khoản thu có ID: ${row.id} đã được xóa thành công.`, `Bill with ID: ${row.id} has been deleted successfully.`),
         status: 'success',
         duration: 500,
         isClosable: true,
@@ -56,7 +56,7 @@ const ActionsCell = ({ row, setData, toast, handleEdit, handleView }) => {
       setStatus('idle');
       toast({
         title: tr('Xóa thất bại!', 'Deletion failed!'),
-        description: tr('Đã xảy ra lỗi khi xóa hóa đơn.', 'An error occurred while deleting the bill.'),
+        description: tr('Đã xảy ra lỗi khi xóa khoản thu.', 'An error occurred while deleting the bill.'),
         status: 'error',
         duration: 2000,
         isClosable: true,
@@ -94,7 +94,7 @@ const ActionsCell = ({ row, setData, toast, handleEdit, handleView }) => {
 
       toast({
         title: tr('Đã xác nhận thanh toán', 'Payment confirmed'),
-        description: tr(`Thanh toán cho hóa đơn ID: ${row.id} đã được xác nhận thành công.`, `Payment for bill ID: ${row.id} has been confirmed successfully.`),
+        description: tr(`Thanh toán cho khoản thu ID: ${row.id} đã được xác nhận thành công.`, `Payment for bill ID: ${row.id} has been confirmed successfully.`),
         status: 'success',
         duration: 2000,
         isClosable: true,
@@ -118,21 +118,21 @@ const ActionsCell = ({ row, setData, toast, handleEdit, handleView }) => {
     <>
       <Flex gap={2} alignItems="center">
         <IconButton
-          aria-label={tr('Xem hóa đơn', 'View Bill')}
+          aria-label={tr('Xem khoản thu', 'View Bill')}
           icon={<Icon as={MdVisibility} w="24px" h="24px" color="black.600" />}
           size="sm"
           variant="ghost"
           onClick={() => handleView(row.id)}
         />
         <IconButton
-          aria-label={tr('Chỉnh sửa hóa đơn', 'Edit Bill')}
+          aria-label={tr('Chỉnh sửa khoản thu', 'Edit Bill')}
           icon={<Icon as={MdEdit} w="24px" h="24px" color="blue.500" />}
           size="sm"
           variant="ghost"
           onClick={() => handleEdit(row.id)}
         />
         <IconButton
-          aria-label={tr('Xóa hóa đơn', 'Delete Bill')}
+          aria-label={tr('Xóa khoản thu', 'Delete Bill')}
           icon={
             status === 'loading' ? (
               <Spinner size="sm" color="red.500" />
@@ -179,7 +179,7 @@ const ActionsCell = ({ row, setData, toast, handleEdit, handleView }) => {
           <ModalHeader>{tr('Xác nhận thanh toán', 'Confirm Payment')}</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
-            <Text>{tr('Bạn có muốn xác nhận thanh toán cho hóa đơn này không?', 'Do you want to confirm payment for this bill?')}</Text>
+            <Text>{tr('Bạn có muốn xác nhận thanh toán cho khoản thu này không?', 'Do you want to confirm payment for this bill?')}</Text>
           </ModalBody>
           <ModalFooter>
             <Button variant="ghost" onClick={onClose} mr={3}>

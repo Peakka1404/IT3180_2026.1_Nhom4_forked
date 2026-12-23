@@ -726,7 +726,7 @@ const UserInvoice = () => {
         fontWeight='700'
         mb='20px'
       >
-        {tr('Quản lý hóa đơn', 'Invoice Management')}
+        {tr('Hóa đơn tổng hợp của tôi', 'Invoice Management')}
       </Text>
 
       {/* Chọn căn hộ */}

@@ -8,27 +8,29 @@ node "Máy người dùng" {
   artifact "Trình duyệt\nBlueMoon (React)" as Browser
 }
 
-node "Máy chủ" {
-  node "Node.js" {
-    artifact "Frontend\ncổng 3000" as Web
-  }
-  node "Java 17" {
-    artifact "Backend Spring Boot\ncổng 9090" as App
-  }
-  node "Docker" {
-    node "PostgreSQL 16" as Container {
-      database "chungcu_db" as DB
-    }
-    artifact "Volume bluemoon_pgdata" as Volume
+cloud "Vercel" {
+  artifact "Frontend (React build)\nbluemoon-se04.vercel.app" as Web
+}
+
+cloud "Render" {
+  node "Docker (Java 17)" {
+    artifact "Backend Spring Boot\nbluemoon-se04-backend.onrender.com" as App
   }
 }
 
-node "Gmail SMTP" as Mail
+cloud "Aiven" {
+  database "PostgreSQL\nchungcu_db" as DB
+}
+
+node "Gmail API" as Mail
+node "SePay" as SePay
+node "Google Identity" as Google
 
 User --> Browser
-Browser --> Web : HTTP
+Browser --> Web : HTTPS
 Browser --> App : REST + JWT
-App --> DB : JDBC cổng 5432
-Container --> Volume
-App --> Mail : gửi OTP
+App --> DB : JDBC (SSL)
+App --> Mail : gửi OTP, thông báo
+SePay --> App : webhook giao dịch
+App --> Google : xác minh đăng nhập Google
 @enduml

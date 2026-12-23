@@ -53,10 +53,10 @@ import {
         <ModalContent>
           <ModalHeader>
             {mode === 'create'
-              ? tr('Tạo khiếu nại', 'Create Complaint')
+              ? tr('Tạo phản ánh', 'Create Complaint')
               : mode === 'edit'
-                ? tr('Chỉnh sửa khiếu nại', 'Edit Complaint')
-                : tr('Chi tiết khiếu nại', 'Complaint Details')}
+                ? tr('Chỉnh sửa phản ánh', 'Edit Complaint')
+                : tr('Chi tiết phản ánh', 'Complaint Details')}
           </ModalHeader>
           <ModalCloseButton />
           <ModalBody>

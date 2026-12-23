@@ -202,7 +202,7 @@ const BatchBillCreation = () => {
     if (!formData.billType) {
       toast({
         title: tr('Lỗi', 'Error'),
-        description: tr('Vui lòng chọn loại hóa đơn', 'Please select a bill type'),
+        description: tr('Vui lòng chọn loại khoản thu', 'Please select a bill type'),
         status: 'error',
         duration: 3000,
         isClosable: true,
@@ -270,7 +270,7 @@ const BatchBillCreation = () => {
       toast({
         title: tr('Thành công', 'Success'),
         description: tr(
-          `Đã tạo thành công ${selectedApartments.length} hóa đơn`,
+          `Đã tạo thành công ${selectedApartments.length} khoản thu`,
           `Created ${selectedApartments.length} bills successfully`
         ),
         status: 'success',
@@ -294,7 +294,7 @@ const BatchBillCreation = () => {
     } catch (error) {
       toast({
         title: tr('Lỗi', 'Error'),
-        description: error.response?.data?.message || tr('Không thể tạo hóa đơn', 'Failed to create bills'),
+        description: error.response?.data?.message || tr('Không thể tạo khoản thu', 'Failed to create bills'),
         status: 'error',
         duration: 3000,
         isClosable: true,
@@ -330,7 +330,7 @@ const BatchBillCreation = () => {
       {/* Header */}
       <Flex mb='20px' justify='space-between' align='center'>
         <Text color={textColor} fontSize='2xl' fontWeight='700'>
-          {tr('Tạo hóa đơn tiện ích hàng loạt', 'Batch Utility Bill Creation')}
+          {tr('Tạo khoản thu tiện ích hàng loạt', 'Batch Utility Bill Creation')}
         </Text>
       </Flex>
       
@@ -338,7 +338,7 @@ const BatchBillCreation = () => {
         <Alert status='success' mb={4}>
           <AlertIcon />
           <AlertTitle mr={2}>{tr('Thành công!', 'Success!')}</AlertTitle>
-          <AlertDescription>{tr('Các hóa đơn đã được tạo thành công.', 'Bills have been created successfully.')}</AlertDescription>
+          <AlertDescription>{tr('Các khoản thu đã được tạo thành công.', 'Bills have been created successfully.')}</AlertDescription>
         </Alert>
       )}
       
@@ -346,14 +346,14 @@ const BatchBillCreation = () => {
       <Card mb='20px'>
         <Flex p='20px' direction='column'>
           <Text color={textColor} fontSize='xl' fontWeight='600' mb='20px'>
-            {tr('Cấu hình hóa đơn', 'Bill Configuration')}
+            {tr('Cấu hình khoản thu', 'Bill Configuration')}
           </Text>
           
           <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} spacing='20px'>
             <FormControl isRequired>
-              <FormLabel>{tr('Loại hóa đơn', 'Bill Type')}</FormLabel>
+              <FormLabel>{tr('Loại khoản thu', 'Bill Type')}</FormLabel>
               <Select 
-                placeholder={tr('Chọn loại hóa đơn', 'Select bill type')}
+                placeholder={tr('Chọn loại khoản thu', 'Select bill type')}
                 value={formData.billType}
                 name="billType"
                 onChange={handleInputChange}
@@ -550,7 +550,7 @@ const BatchBillCreation = () => {
                   isLoading={isSubmitting}
                   isDisabled={!formData.billType || selectedApartments.length === 0}
                 >
-                  {tr('Tạo hóa đơn', 'Create Bills')}
+                  {tr('Tạo khoản thu', 'Create Bills')}
                 </Button>
               </Flex>
             </>

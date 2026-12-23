@@ -21,13 +21,32 @@ rectangle BlueMoon {
   usecase "Xác nhận thanh toán" as Pay
   usecase "Quản lý đợt đóng góp" as Contrib
   usecase "Xuất Excel" as Export
+  usecase "Đăng nhập bằng Google" as Google
+  usecase "Duyệt tài khoản tự đăng ký" as Approve
+  usecase "Gộp hóa đơn tổng hợp, tải Word/PDF" as Invoice
+  usecase "Thanh toán bằng mã QR SePay" as QR
+  usecase "Thuê chỗ đỗ xe" as Parking
+  usecase "Xem thông báo" as ReadNoti
+  usecase "Gửi thông báo" as SendNoti
+  usecase "Gửi, theo dõi phản ánh" as Complain
+  usecase "Xử lý phản ánh" as HandleComplaint
 }
+
+actor "SePay" as SePay
+usecase "Đối soát tự động qua webhook" as Webhook
+
 
 R -- Register
 R -- Login
 R -- Forgot
 R -- ViewBill
 R -- Donate
+R -- Google
+R -- Invoice
+R -- QR
+R -- Parking
+R -- ReadNoti
+R -- Complain
 
 Login -- A
 Forgot -- A
@@ -40,4 +59,10 @@ Utilities -- A
 Pay -- A
 Contrib -- A
 Export -- A
+Google -- A
+Approve -- A
+SendNoti -- A
+HandleComplaint -- A
+QR ..> Webhook : <<include>>
+Webhook -- SePay
 @enduml

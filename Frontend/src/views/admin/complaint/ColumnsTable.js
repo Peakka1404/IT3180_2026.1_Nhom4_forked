@@ -84,7 +84,7 @@ import {
           if (response.ok) {
             toast({
               title: tr('Cập nhật trạng thái thành công!', 'Status Updated!'),
-              description: tr('Trạng thái khiếu nại đã được cập nhật thành công.', 'Complaint status has been successfully updated.'),
+              description: tr('Trạng thái phản ánh đã được cập nhật thành công.', 'Complaint status has been successfully updated.'),
               status: 'success',
               duration: 2000,
               isClosable: true,
@@ -271,7 +271,7 @@ import {
               lineHeight="100%"
               mr="12px"
             >
-              {tr('Tất cả khiếu nại', 'All Complaints')}
+              {tr('Tất cả phản ánh', 'All Complaints')}
             </Text>
           </Flex>
           <Flex align="center">
@@ -380,7 +380,7 @@ import {
         <Modal isOpen={contentDisclosure.isOpen} onClose={contentDisclosure.onClose} size="2xl">
           <ModalOverlay />
           <ModalContent>
-            <ModalHeader>{tr('Nội dung đầy đủ khiếu nại', 'Full Complaint Content')}</ModalHeader>
+            <ModalHeader>{tr('Nội dung đầy đủ phản ánh', 'Full Complaint Content')}</ModalHeader>
             <ModalCloseButton />
             <ModalBody>
               <Text>{selectedContent}</Text>

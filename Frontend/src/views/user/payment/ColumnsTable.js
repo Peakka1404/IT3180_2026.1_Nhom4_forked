@@ -336,7 +336,7 @@ import { billTypeLabel } from 'utils/billType';
               lineHeight="100%"
               mr="12px"
             >
-              {tr('Hóa đơn của bạn', 'Your Bills')}
+              {tr('Khoản thu của bạn', 'Your Bills')}
             </Text>
           </Flex>
           <Flex align="center">
@@ -357,7 +357,7 @@ import { billTypeLabel } from 'utils/billType';
           <>
             <Box px="25px" mb="12px">
               <Input
-                placeholder={tr('Tìm kiếm hóa đơn...', 'Search by bill title...')}
+                placeholder={tr('Tìm kiếm khoản thu...', 'Search by bill title...')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 size="md"
@@ -459,7 +459,7 @@ import { billTypeLabel } from 'utils/billType';
         <Modal isOpen={contentDisclosure.isOpen} onClose={contentDisclosure.onClose} size="2xl">
           <ModalOverlay />
           <ModalContent>
-            <ModalHeader>{tr('Chi tiết hóa đơn đầy đủ', 'Full Bill Details')}</ModalHeader>
+            <ModalHeader>{tr('Chi tiết khoản thu đầy đủ', 'Full Bill Details')}</ModalHeader>
             <ModalCloseButton />
             <ModalBody>
               <Text>{selectedContent}</Text>

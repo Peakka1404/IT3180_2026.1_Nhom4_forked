@@ -36,7 +36,7 @@ public class InvoiceExcelExportController {
 //        response.setHeader("Content-Disposition", "attachment; filename=.xlsx");
 
         Workbook workbook = ExcelExportUtil.createWorkbook();
-        Sheet sheet = ExcelExportUtil.createSheet(workbook, "Danh sách hóa đơn thanh toán");
+        Sheet sheet = ExcelExportUtil.createSheet(workbook, "Danh sách hóa đơn tổng hợp");
 
         ExcelExportUtil.createReportTitleRow(sheet, "DANH SÁCH HÓA ĐƠN THANH TOÁN", 10);
         ExcelExportUtil.createExportInfoRow(sheet, 10);

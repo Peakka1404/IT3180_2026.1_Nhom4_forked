@@ -12,8 +12,8 @@
 - Trang chủ hiển thị lịch sự kiện cộng đồng sắp tới (họp cư dân, dọn dẹp, ngày hội, họp ban quản trị), tính theo ngày hiện tại.
 - Quản lý loại và đợt đóng góp (mục tiêu số tiền, thời gian), đóng, hủy, mở lại đợt, tạo khoản đóng góp cho toàn bộ căn hộ và xuất Excel; cư dân xem và đăng ký đóng góp.
 - Gộp khoản chưa thanh toán thành hóa đơn tổng hợp, tải Word/PDF; thanh toán bằng mã QR SePay và đối soát tự động qua webhook.
-- Cư dân thuê chỗ đỗ xe; hệ thống tự tạo khoản phí gửi xe theo đơn giá tháng và gửi thông báo kèm liên kết thanh toán.
-- Thông báo cho cư dân (gửi tay hoặc tự động khi có khoản thu, thanh toán, phản ánh được xử lý); bấm vào thông báo mở đúng khoản cần xử lý.
+- Cư dân thuê chỗ đỗ xe (chọn chỗ, biển số, ngày bắt đầu, ngày kết thúc); hệ thống tự tạo khoản phí gửi xe theo đơn giá tháng và gửi thông báo kèm liên kết thanh toán.
+- Thông báo cho cư dân (gửi tay hoặc tự động khi có khoản thu, thanh toán thành công kể cả khi kế toán xác nhận tiền mặt, thuê chỗ đỗ, phản ánh được xử lý); bấm vào thông báo mở đúng khoản cần xử lý.
 - Cư dân gửi và theo dõi phản ánh; ban quản lý cập nhật trạng thái xử lý.
 - Đăng nhập bằng Google; tài khoản cư dân tự đăng ký phải được ban quản lý duyệt trước khi dùng. Giao diện có tiếng Việt và tiếng Anh.
 
@@ -107,7 +107,8 @@ Cả hai tự deploy lại mỗi khi có commit mới trên nhánh đang theo d�
 |---|---|---|
 | Vercel | `REACT_APP_API_BASE_URL` | Địa chỉ backend trên Render |
 | Render | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Kết nối Aiven; mật khẩu chỉ nhập trên Render |
-| Render | `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_NAME` | Gmail gửi OTP (mật khẩu ứng dụng) |
+| Render | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Gửi OTP qua Gmail API (Render chặn cổng SMTP), xem [Gửi email](#gửi-otp-bằng-gmail) |
+| Render | `DB_POOL_SIZE` | Số kết nối database tối đa của backend, mặc định 5 (gói Aiven miễn phí cho ít kết nối) |
 | Render | `GOOGLE_CLIENT_ID` | Đăng nhập Google; thêm địa chỉ Vercel vào Authorized JavaScript origins |
 | Render | `CORS_ALLOWED_ORIGINS` | Các địa chỉ frontend được gọi API, cách nhau bởi dấu phẩy |
 | Render | `JWT_SECRET`, `SEED_DEMO_ACCOUNTS=false` | `JWT_SECRET` do Render tự sinh |
@@ -132,6 +133,11 @@ Backend đọc cấu hình từ biến môi trường, mặc định trỏ tới
 | `SEED_DEMO_ACCOUNTS` | | `true` | `false` để không tạo [tài khoản mẫu](#tài-khoản-mẫu) khi khởi động |
 | `MAIL_FROM_NAME` | | `BlueMoon SE04` | Tên người gửi hiển thị trong hộp thư người nhận (địa chỉ gửi vẫn là `MAIL_USERNAME`) |
 | `GOOGLE_CLIENT_ID` | | – | OAuth Client ID của Google để bật nút **Đăng nhập với Google**; để trống thì nút bị vô hiệu hóa |
+| `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | | – | Đủ cả ba thì gửi email qua Gmail API (HTTPS) thay cho SMTP |
+| `MAIL_FROM_ADDRESS` | | `MAIL_USERNAME` | Địa chỉ gửi hiển thị khi dùng Gmail API |
+| `CORS_ALLOWED_ORIGINS` | | `http://localhost:3000` và các địa chỉ Vercel của nhóm | Các địa chỉ frontend được gọi API, cách nhau bởi dấu phẩy |
+| `DB_POOL_SIZE` | | `5` | Số kết nối database tối đa |
+| `SEPAY_API_TOKEN`, `SEPAY_ACCOUNT_NUMBER`, `SEPAY_ACCOUNT_NAME`, `SEPAY_ACCOUNT_BANK` | | – | Khóa webhook và tài khoản nhận tiền SePay |
 
 ```powershell
 $env:DB_URL = 'jdbc:postgresql://localhost:5432/chungcu_db'
@@ -141,7 +147,10 @@ $env:DB_PASSWORD = 'mat-khau-cua-ban'
 
 ### Gửi OTP bằng Gmail
 
-OTP và các email khác được gửi qua Gmail SMTP từ địa chỉ `MAIL_USERNAME`, hiển thị tên người gửi **BlueMoon SE04** và tiêu đề dạng "[BlueMoon SE04] Mã xác minh OTP".
+OTP và các email khác hiển thị tên người gửi **BlueMoon SE04** và tiêu đề dạng "[BlueMoon SE04] Mã xác minh OTP". Có hai cách gửi:
+
+- **Gmail API (bản chạy thật trên Render):** đặt đủ `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` (OAuth client của Google Cloud có quyền `gmail.send`). Backend gửi qua HTTPS, không cần cổng SMTP mà Render chặn.
+- **Gmail SMTP (chạy cục bộ):** khi không có ba biến trên, backend gửi qua SMTP từ địa chỉ `MAIL_USERNAME` bằng App Password như các bước dưới đây.
 
 1. Bật **Xác minh 2 bước** cho tài khoản Gmail dùng để gửi.
 2. Vào https://myaccount.google.com/apppasswords, tạo App Password (đặt tên ví dụ `BlueMoon SE04`), nhận chuỗi 16 ký tự.
@@ -160,4 +169,4 @@ Khi chạy từ thư mục `Backend`, backend tự đọc file `Backend/.env` (�
 
 Để dùng PostgreSQL riêng thay cho Docker, tạo database `chungcu_db` trước, sau đó đặt `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` trong cùng cửa sổ PowerShell chạy backend. Backend chạy ở cổng `9090` (`server.port` trong `application.properties`).
 
-Giao diện đọc địa chỉ backend từ `REACT_APP_API_BASE_URL` trong `Frontend/.env`. Biến này chỉ được đọc khi khởi động, nên sau khi sửa cần dừng và chạy lại `npm start`; khi build bản chạy thật (`npm run build`) cũng phải đặt đúng biến này. Backend chỉ nhận request từ các địa chỉ có trong danh sách CORS ở `HomeSecurity.corsConfigurationSource()` (đã có `http://localhost:3000`); nếu chạy giao diện ở địa chỉ hoặc cổng khác, thêm địa chỉ đó vào danh sách rồi chạy lại backend.
+Giao diện đọc địa chỉ backend từ `REACT_APP_API_BASE_URL` trong `Frontend/.env`. Biến này chỉ được đọc khi khởi động, nên sau khi sửa cần dừng và chạy lại `npm start`; khi build bản chạy thật (`npm run build`) cũng phải đặt đúng biến này. Backend chỉ nhận request từ các địa chỉ trong biến `CORS_ALLOWED_ORIGINS` (mặc định đã có `http://localhost:3000`); nếu chạy giao diện ở địa chỉ hoặc cổng khác, thêm địa chỉ đó vào biến này, cách nhau bởi dấu phẩy, rồi chạy lại backend.

@@ -87,10 +87,10 @@ import {
         <ModalContent>
           <ModalHeader>
             {mode === 'create'
-              ? tr('Tạo hóa đơn', 'Create Bill')
+              ? tr('Tạo khoản thu', 'Create Bill')
               : mode === 'edit'
-                ? tr('Chỉnh sửa hóa đơn', 'Edit Bill')
-                : tr('Chi tiết hóa đơn', 'Bill Details')}
+                ? tr('Chỉnh sửa khoản thu', 'Edit Bill')
+                : tr('Chi tiết khoản thu', 'Bill Details')}
           </ModalHeader>
           <ModalCloseButton />
           <ModalBody>
@@ -144,7 +144,7 @@ import {
                       color={textColor}
                       mb="8px"
                     >
-                      {tr('Loại hóa đơn', 'Bill Type')}<Text color={brandStars}>*</Text>
+                      {tr('Loại khoản thu', 'Bill Type')}<Text color={brandStars}>*</Text>
                     </FormLabel>
                     <Select
                       name="billType"
@@ -178,7 +178,7 @@ import {
                         color={textColor}
                         mb="8px"
                       >
-                        {tr('Loại hóa đơn', 'Bill Type')}<Text color={brandStars}>*</Text>
+                        {tr('Loại khoản thu', 'Bill Type')}<Text color={brandStars}>*</Text>
                       </FormLabel>
                       <Input
                         name="billType"

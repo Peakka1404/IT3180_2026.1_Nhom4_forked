@@ -313,7 +313,7 @@ import {
 
         toast({
           title: tr('Xuất dữ liệu thành công!', 'Export Successful!'),
-          description: tr('Dữ liệu hóa đơn đã được xuất ra tệp Excel.', 'The bill data has been exported to an Excel file.'),
+          description: tr('Dữ liệu khoản thu đã được xuất ra tệp Excel.', 'The bill data has been exported to an Excel file.'),
           status: 'success',
           duration: 2000,
           isClosable: true,
@@ -322,7 +322,7 @@ import {
         console.error('Error exporting bills:', error);
         toast({
           title: tr('Xuất dữ liệu thất bại!', 'Export Failed!'),
-          description: tr('Đã xảy ra lỗi khi xuất dữ liệu hóa đơn.', 'An error occurred while exporting the bill data.'),
+          description: tr('Đã xảy ra lỗi khi xuất dữ liệu khoản thu.', 'An error occurred while exporting the bill data.'),
           status: 'error',
           duration: 2000,
           isClosable: true,
@@ -385,7 +385,7 @@ import {
           const errorMessages =
             data && typeof data === 'object'
               ? Object.values(data)
-              : [tr('Thao tác hóa đơn thất bại', 'Bill operation failed')];
+              : [tr('Thao tác khoản thu thất bại', 'Bill operation failed')];
           setError(errorMessages);
           return;
         }
@@ -419,7 +419,7 @@ import {
           'POST',
           formData,
           'Bill added successfully',
-          tr('Tạo hóa đơn thành công!', 'Creation Successful!'),
+          tr('Tạo khoản thu thành công!', 'Creation Successful!'),
         );
       } else if (mode === 'edit') {
         await submitUserData(
@@ -427,7 +427,7 @@ import {
           'PUT',
           formData,
           'Bill updated successfully',
-          tr('Cập nhật hóa đơn thành công!', 'Updating Successful!'),
+          tr('Cập nhật khoản thu thành công!', 'Updating Successful!'),
         );
       }
       setIsLoading(false);
@@ -457,7 +457,7 @@ import {
         console.error('Error viewing bill:', error);
         toast({
           title: tr('Thất bại!', 'Failed!'),
-          description: tr('Đã xảy ra lỗi khi xem hóa đơn.', 'An error occurred while viewing the bill.'),
+          description: tr('Đã xảy ra lỗi khi xem khoản thu.', 'An error occurred while viewing the bill.'),
           status: 'error',
           duration: 2000,
           isClosable: true,
@@ -491,7 +491,7 @@ import {
         console.error('Error editing bill:', error);
         toast({
           title: tr('Thất bại!', 'Failed!'),
-          description: tr('Đã xảy ra lỗi khi tải thông tin hóa đơn.', 'An error occurred while editing the bill.'),
+          description: tr('Đã xảy ra lỗi khi tải thông tin khoản thu.', 'An error occurred while editing the bill.'),
           status: 'error',
           duration: 2000,
           isClosable: true,
@@ -514,8 +514,8 @@ import {
     const handleSetStatus = async () => {
       if (!selectedRows.length) {
         toast({
-          title: tr('Chưa chọn hóa đơn nào!', 'No bills selected!'),
-          description: tr('Vui lòng chọn ít nhất một hóa đơn để cập nhật trạng thái.', 'Please select at least one bill to update status.'),
+          title: tr('Chưa chọn khoản thu nào!', 'No bills selected!'),
+          description: tr('Vui lòng chọn ít nhất một khoản thu để cập nhật trạng thái.', 'Please select at least one bill to update status.'),
           status: 'warning',
           duration: 2000,
           isClosable: true,
@@ -558,7 +558,7 @@ import {
           toast({
             title: tr('Cập nhật trạng thái thành công!', 'Status Updated!'),
             description: tr(
-              `Đã cập nhật trạng thái cho ${selectedRows.length} hóa đơn thành ${selectedStatus}.`,
+              `Đã cập nhật trạng thái cho ${selectedRows.length} khoản thu thành ${selectedStatus}.`,
               `Status for ${selectedRows.length} bills updated to ${selectedStatus}.`
             ),
             status: 'success',
@@ -685,7 +685,7 @@ import {
               lineHeight="100%"
               mr="12px"
             >
-              {tr('Danh sách hóa đơn', 'Bill Table')}
+              {tr('Danh sách khoản thu', 'Bill Table')}
             </Text>
           </Flex>
           <Flex align="center">
@@ -728,7 +728,7 @@ import {
                 });
               }}
             >
-              {tr('Tạo hóa đơn', 'New Bill')}
+              {tr('Tạo khoản thu', 'New Bill')}
             </Button>
             <Button
               leftIcon={<FiFilter />}
@@ -801,7 +801,7 @@ import {
                   size="xl"
                 />
                 <Text color={textColor} fontSize="md">
-                  {tr('Đang tải dữ liệu hóa đơn...', 'Loading bill data...')}
+                  {tr('Đang tải dữ liệu khoản thu...', 'Loading bill data...')}
                 </Text>
               </Flex>
             ) : (
@@ -913,12 +913,12 @@ import {
         <Modal isOpen={isStatusModalOpen} onClose={onStatusModalClose}>
           <ModalOverlay />
           <ModalContent>
-            <ModalHeader>{tr('Cập nhật trạng thái hóa đơn', 'Setup Bill Status')}</ModalHeader>
+            <ModalHeader>{tr('Cập nhật trạng thái khoản thu', 'Setup Bill Status')}</ModalHeader>
             <ModalCloseButton />
             <ModalBody>
               <Text mb={4}>
                 {tr(
-                  `Bạn đang cập nhật trạng thái cho ${selectedRows.length} hóa đơn.`,
+                  `Bạn đang cập nhật trạng thái cho ${selectedRows.length} khoản thu.`,
                   `You are setting up status for ${selectedRows.length} bill(s).`
                 )}
               </Text>

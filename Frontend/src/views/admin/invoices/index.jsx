@@ -730,7 +730,7 @@ const InvoicesAdmin = () => {
       {/* Header */}
       <Flex mb='20px' justify='space-between' align='center'>
         <Text color={textColor} fontSize='2xl' fontWeight='700'>
-          {tr('Quản lý hóa đơn', 'Invoice Management')}
+          {tr('Quản lý hóa đơn tổng hợp', 'Invoice Management')}
         </Text>
         
         <Flex>

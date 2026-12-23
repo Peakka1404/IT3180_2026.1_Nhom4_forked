@@ -25,6 +25,8 @@ Còn 5 lỗi chưa sửa xong, không chặn nghiệm thu, đề xuất chuyển
 - **Sửa một phần:** LOI-09, ô Username ở màn Sign Up.
 - **Thấp:** LOI-10 (cư dân mở được trang quản trị qua URL), LOI-11 (mô tả phí lặp số căn hộ), LOI-13 (nút Google không có chức năng).
 
+> Cập nhật 23/12/2026: cả 5 lỗi trên đã được sửa và kiểm tra lại trong Sprint 2, xem [báo cáo lỗi](bao-cao-loi.md) và [báo cáo kiểm thử Sprint 2](bao-cao-kiem-thu-sprint2.md).
+
 ## 2. Số liệu
 
 | Nhóm | Số case | Đạt lần 1 | Đạt lần 2 |

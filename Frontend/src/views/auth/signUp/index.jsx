@@ -248,7 +248,7 @@ function SignUp() {
           <Flex direction="row" w="100%" gap="20px">
             <Box flex="1">
               <FormControl>
-                <FormLabel
+                <FormLabel htmlFor="signup-username"
                   display="flex"
                   ms="4px"
                   fontSize="sm"
@@ -258,12 +258,13 @@ function SignUp() {
                 >
                   {tr('Tên đăng nhập', 'Username')}<Text color={brandStars}>*</Text>
                 </FormLabel>
-                <Input
+                <Input id="signup-username"
                   isRequired={true}
                   variant="auth"
                   fontSize="sm"
                   ms={{ base: '0px', md: '0px' }}
-                  type="email"
+                  type="text"
+                  autoComplete="username"
                   placeholder={tr('Tên đăng nhập', 'username')}
                   mb="24px"
                   fontWeight="500"
@@ -271,7 +272,7 @@ function SignUp() {
                   value={name} // Thêm dòng này để liên kết state với input
                   onChange={(e) => setName(e.target.value)}
                 />
-                <FormLabel
+                <FormLabel htmlFor="signup-password"
                   ms="4px"
                   fontSize="sm"
                   fontWeight="500"
@@ -281,7 +282,7 @@ function SignUp() {
                   {tr('Mật khẩu', 'Password')}<Text color={brandStars}>*</Text>
                 </FormLabel>
                 <InputGroup size="md">
-                  <Input
+                  <Input id="signup-password"
                     isRequired={true}
                     fontSize="sm"
                     placeholder={tr('Tối thiểu 8 ký tự', 'Min. 8 characters')}
@@ -305,7 +306,7 @@ function SignUp() {
                     />
                   </InputRightElement>
                 </InputGroup>
-                <FormLabel
+                <FormLabel htmlFor="signup-email"
                   display="flex"
                   ms="4px"
                   fontSize="sm"
@@ -315,7 +316,7 @@ function SignUp() {
                 >
                   Email<Text color={brandStars}>*</Text>
                 </FormLabel>
-                <Input
+                <Input id="signup-email"
                   isRequired={true}
                   variant="auth"
                   fontSize="sm"
@@ -328,7 +329,7 @@ function SignUp() {
                   value={email} // Thêm dòng này để liên kết state với input
                   onChange={(e) => setEmail(e.target.value)}
                 />
-                <FormLabel
+                <FormLabel htmlFor="signup-phone"
                   display="flex"
                   ms="4px"
                   fontSize="sm"
@@ -338,12 +339,12 @@ function SignUp() {
                 >
                   {tr('Số điện thoại', 'Phone')}<Text color={brandStars}>*</Text>
                 </FormLabel>
-                <Input
+                <Input id="signup-phone"
                   isRequired={true}
                   variant="auth"
                   fontSize="sm"
                   ms={{ base: '0px', md: '0px' }}
-                  type="phone"
+                  type="tel"
                   mb="24px"
                   fontWeight="500"
                   size="lg"
@@ -390,7 +391,7 @@ function SignUp() {
             {/* Cột 2 */}
             <Box flex="1">
               <FormControl>
-              <FormLabel
+              <FormLabel htmlFor="signup-fullname"
                   display="flex"
                   ms="4px"
                   fontSize="sm"
@@ -400,12 +401,12 @@ function SignUp() {
                 >
                   {tr('Họ và tên', 'Full name')}<Text color={brandStars}>*</Text>
                 </FormLabel>
-                <Input
+                <Input id="signup-fullname"
                   isRequired={true}
                   variant="auth"
                   fontSize="sm"
                   ms={{ base: '0px', md: '0px' }}
-                  type="fullName"
+                  type="text"
                   placeholder="Nguyen Van A"
                   mb="24px"
                   fontWeight="500"
@@ -414,7 +415,7 @@ function SignUp() {
                   onChange={(e) => setFullName(e.target.value)}
                 />
 
-                <FormLabel
+                <FormLabel htmlFor="signup-age"
                   display="flex"
                   ms="4px"
                   fontSize="sm"
@@ -424,12 +425,13 @@ function SignUp() {
                 >
                   {tr('Tuổi', 'Age')}<Text color={brandStars}>*</Text>
                 </FormLabel>
-                <Input
+                <Input id="signup-age"
                   isRequired={true}
                   variant="auth"
                   fontSize="sm"
                   ms={{ base: '0px', md: '0px' }}
-                  type="phone"
+                  type="text"
+                  inputMode="numeric"
                   mb="24px"
                   fontWeight="500"
                   size="lg"
@@ -437,7 +439,7 @@ function SignUp() {
                   onChange={(e) => setAge(e.target.value)}
                 />
 
-                <FormLabel
+                <FormLabel htmlFor="signup-gender"
                   display="flex"
                   ms="4px"
                   fontSize="sm"
@@ -447,7 +449,7 @@ function SignUp() {
                 >
                   {tr('Giới tính', 'Gender')}<Text color={brandStars}>*</Text>
                 </FormLabel>
-                <Select
+                <Select id="signup-gender"
                   isRequired={true}
                   variant="auth"
                   fontSize="sm"
@@ -463,7 +465,7 @@ function SignUp() {
                   <option value="female">{tr('Nữ', 'Female')}</option>
                 </Select>
 
-                <FormLabel
+                <FormLabel htmlFor="signup-apartment"
                   display="flex"
                   ms="4px"
                   fontSize="sm"
@@ -473,7 +475,7 @@ function SignUp() {
                 >
                   {tr('Căn hộ', 'Apartment')}<Text color={brandStars}>*</Text>
                 </FormLabel>
-                <Select
+                <Select id="signup-apartment"
                   isRequired={true}
                   variant="auth"
                   fontSize="sm"

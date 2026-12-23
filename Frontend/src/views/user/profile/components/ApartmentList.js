@@ -153,7 +153,7 @@ const ApartmentList = () => {
                 onClick={() => handleViewApartment(number)}
               />
               <IconButton
-                aria-label={tr("Xem hóa đơn", "View Bills")}
+                aria-label={tr("Xem khoản thu", "View Bills")}
                 icon={<MdReceipt />}
                 size="sm"
                 colorScheme="red"

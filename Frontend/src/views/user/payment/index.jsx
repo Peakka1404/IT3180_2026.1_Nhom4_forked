@@ -64,7 +64,7 @@ export default function Settings() {
       setError("");
     } catch (error) {
       console.error("Error fetching bills:", error);
-      setError(tr("Không thể tải hóa đơn cho căn hộ đã chọn.", "Failed to load bills for the selected apartment."));
+      setError(tr("Không thể tải khoản thu cho căn hộ đã chọn.", "Failed to load bills for the selected apartment."));
     }
   }, [selectedApartment, tr]);
 

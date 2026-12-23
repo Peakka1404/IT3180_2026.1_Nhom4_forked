@@ -23,7 +23,9 @@ describe('notificationText', () => {
     expect(notificationText('Hoá đơn mới: Tiền điện tháng 12 - 385000.0 VND', 'vi'))
       .toBe('Khoản thu mới: Tiền điện tháng 12. Số tiền: 385.000 VNĐ.');
     expect(notificationText('Có khiếu nại mới từ Lê Văn A [phòng số [A0012]]: Ồn ào', 'vi'))
-      .toBe('Có khiếu nại mới từ Lê Văn A (căn hộ A0012): Ồn ào');
+      .toBe('Có phản ánh mới từ Lê Văn A (căn hộ A0012): Ồn ào');
+    expect(notificationText('Có phản ánh mới từ Lê Văn A (căn hộ A0012): Ồn ào', 'en'))
+      .toBe('New complaint from Lê Văn A (apartment A0012): Ồn ào');
     expect(notificationText('Khiếu nại của bạn Đã giải quyết ', 'en')).toBe('Your complaint is now: Resolved');
   });
 

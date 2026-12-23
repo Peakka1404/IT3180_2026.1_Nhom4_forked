@@ -90,8 +90,8 @@ import {
         const newData = response.data.data || response.data;
         if (newData.length === 0) {
           toast({
-            title: tr('Không có hóa đơn phù hợp', 'No available bills'),
-            description: tr('Không có hóa đơn nào khớp với bộ lọc đã nhập.', 'No bills match the provided filters.'),
+            title: tr('Không có khoản thu phù hợp', 'No available bills'),
+            description: tr('Không có khoản thu nào khớp với bộ lọc đã nhập.', 'No bills match the provided filters.'),
             status: 'info',
             duration: 5000,
             isClosable: true,
@@ -171,7 +171,7 @@ import {
       <Modal isOpen={isOpen} onClose={onClose} size="5xl">
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>{tr('Lọc hóa đơn', 'Filter Bills')}</ModalHeader>
+          <ModalHeader>{tr('Lọc khoản thu', 'Filter Bills')}</ModalHeader>
           <ModalBody>
             <form onSubmit={handleFilterSubmit}>
               <Flex direction="row" w="100%" gap="20px">
@@ -283,13 +283,13 @@ import {
                       color={textColor}
                       mb="8px"
                     >
-                      {tr('Loại hóa đơn', 'Bill Type')}<Text color={brandStars}>*</Text>
+                      {tr('Loại khoản thu', 'Bill Type')}<Text color={brandStars}>*</Text>
                     </FormLabel>
                     <Select
                       name="billType"
                       value={filters.billType}
                       onChange={handleFilterChange}
-                      placeholder={tr('Chọn loại hóa đơn', 'Select bill type')}
+                      placeholder={tr('Chọn loại khoản thu', 'Select bill type')}
                       variant="auth"
                       fontSize="sm"
                       ms={{ base: '0px', md: '0px' }}

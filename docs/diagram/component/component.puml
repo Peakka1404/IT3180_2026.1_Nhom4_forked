@@ -15,12 +15,18 @@ package "Backend (Spring Boot)" {
   component "Cư dân & căn hộ\nResidentService, ApartmentService" as Building
   component "Thu phí\nApartmentFeeUnitService, BillService" as Billing
   component "Đóng góp\nContributionService" as Contrib
+  component "Hóa đơn & thanh toán\nInvoiceService, SepayQrService,\nSepayWebhookController" as Payment
+  component "Gửi xe\nParkingService" as Parking
+  component "Thông báo & phản ánh\nNotificationService, ComplaintService" as Interact
+  component "Google\nGoogleTokenVerifier" as GoogleAuth
   component "Repository\nSpring Data JPA" as Repo
   component "MailService" as Mail
 }
 
-database "PostgreSQL" as DB
-component "Gmail SMTP" as Smtp
+database "PostgreSQL (Aiven)" as DB
+component "Gmail API / SMTP" as Smtp
+component "SePay" as SePay
+component "Google Identity" as Google
 
 UI --> Api
 Api --> Sec : HTTP + JWT
@@ -29,11 +35,21 @@ Ctrl --> Auth
 Ctrl --> Building
 Ctrl --> Billing
 Ctrl --> Contrib
+Ctrl --> Payment
+Ctrl --> Parking
+Ctrl --> Interact
+Ctrl --> GoogleAuth
+Payment --> Repo
+Parking --> Repo
+Interact --> Repo
+Payment --> SePay : mã QR
+SePay --> Ctrl : webhook giao dịch
+GoogleAuth --> Google : xác minh ID token
 Auth --> Repo
 Building --> Repo
 Billing --> Repo
 Contrib --> Repo
 Auth --> Mail
 Repo --> DB : JDBC
-Mail --> Smtp : SMTP
+Mail --> Smtp : HTTPS (Gmail API)
 @enduml

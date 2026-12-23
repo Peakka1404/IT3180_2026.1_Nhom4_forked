@@ -65,7 +65,7 @@ public class ComplaintService {
 
         // Tạo nội dung thông báo
         String notificationMessage = String.format(
-                "Có khiếu nại mới từ %s (căn hộ %s): %s",
+                "Có phản ánh mới từ %s (căn hộ %s): %s",
                 complainant.getFullName(),
                 complainant.getApartmentNumbers() == null || complainant.getApartmentNumbers().isEmpty()
                         ? "chưa gắn căn hộ" : String.join(", ", new java.util.TreeSet<>(complainant.getApartmentNumbers())),
@@ -91,13 +91,13 @@ public class ComplaintService {
 
     public void updateStatus(Long id, ComplaintStatus status) {
         Complaint complaint = complaintRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy khiếu nại với ID: " + id));
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy phản ánh với ID: " + id));
         complaint.setStatus(status);
         complaintRepository.save(complaint);
         Resident complainant = complaint.getResident();
 
         String notificationMessage = String.format(
-                "Khiếu nại \"%s\" của bạn đã chuyển sang trạng thái: %s",
+                "Phản ánh \"%s\" của bạn đã chuyển sang trạng thái: %s",
                 complaint.getTitle(),
                 status.getDisplayName()
         );

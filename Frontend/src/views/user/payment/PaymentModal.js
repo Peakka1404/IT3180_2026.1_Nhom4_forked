@@ -155,7 +155,7 @@ const PaymentModal = ({ isOpen, onClose, id, onPaid }) => {
                           color={textColor}
                           mb="8px"
                         >
-                          {tr('Bạn đang thanh toán cho hóa đơn sau:', 'You are paying for the following bill:')}
+                          {tr('Bạn đang thanh toán cho khoản thu sau:', 'You are paying for the following bill:')}
                         </Text>
                         <Text fontSize="sm" color={textColor}>
                           {tr('Căn hộ:', 'Apartment:')} {billData.apartmentNumber}

@@ -24,8 +24,14 @@ repeat
   :Kiểm tra OTP;
 repeat while (OTP đúng và còn hạn?) is (không) not (có)
 |CSDL PostgreSQL|
-:Lưu cư dân và tài khoản;
+:Lưu cư dân và tài khoản
+(chờ Ban quản lý duyệt);
 |Cư dân|
-:Báo đăng ký thành công;
+:Báo xác minh thành công,
+chờ Ban quản lý duyệt;
+|Ban quản lý|
+:Duyệt (kích hoạt) tài khoản;
+|Cư dân|
+:Đăng nhập được;
 stop
 @enduml

@@ -36,13 +36,13 @@ public class ComplaintExcelExportController {
         response.setHeader("Content-Disposition", "attachment; filename=" + filename);
 
         Workbook workbook = ExcelExportUtil.createWorkbook();
-        Sheet sheet = ExcelExportUtil.createSheet(workbook, "Danh sách khiếu nại");
+        Sheet sheet = ExcelExportUtil.createSheet(workbook, "Danh sách phản ánh");
 
         ExcelExportUtil.createReportTitleRow(sheet, "DANH SÁCH KHIẾU NẠI", 7);
         ExcelExportUtil.createExportInfoRow(sheet, 7);
 
         List<String> headers = Arrays.asList(
-                "ID", "Tiêu đề", "Nội dung", "Loại khiếu nại", "Ngày tạo", "Cư dân", "Trạng thái"
+                "ID", "Tiêu đề", "Nội dung", "Loại phản ánh", "Ngày tạo", "Cư dân", "Trạng thái"
         );
 
         ExcelExportUtil.createHeaderRow(sheet, headers, 3);

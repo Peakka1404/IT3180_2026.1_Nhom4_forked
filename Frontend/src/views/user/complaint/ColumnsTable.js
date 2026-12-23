@@ -92,8 +92,8 @@ import {
   
         if (response.status === 200) {
           toast({
-            title: tr('Đã gửi khiếu nại!', 'Complaint Submitted!'),
-            description: tr('Khiếu nại của bạn đã được gửi thành công.', 'Your complaint has been successfully submitted.'),
+            title: tr('Đã gửi phản ánh!', 'Complaint Submitted!'),
+            description: tr('Phản ánh của bạn đã được gửi thành công.', 'Your complaint has been successfully submitted.'),
             status: 'success',
             duration: 2000,
             isClosable: true,
@@ -137,8 +137,8 @@ import {
           setDeletingId(null);
           setSuccessId(selectedComplaintId);
           toast({
-            title: tr('Đã xóa khiếu nại!', 'Complaint Deleted!'),
-            description: tr('Xóa khiếu nại thành công.', 'Complaint deleted successfully.'),
+            title: tr('Đã xóa phản ánh!', 'Complaint Deleted!'),
+            description: tr('Xóa phản ánh thành công.', 'Complaint deleted successfully.'),
             status: 'success',
             duration: 2000,
             isClosable: true,
@@ -154,7 +154,7 @@ import {
         toast({
           title: tr('Xóa thất bại!', 'Deletion Failed!'),
           description: tr(
-            'Không thể hủy khiếu nại vì đang được xử lý hoặc đã được giải quyết.',
+            'Không thể hủy phản ánh vì đang được xử lý hoặc đã được giải quyết.',
             'Complaint cannot be canceled as it is already in progress or resolved.'
           ),
           status: 'error',
@@ -320,7 +320,7 @@ import {
           const isSuccess = successId === row.id;
           return (
             <IconButton
-              aria-label={tr('Xóa khiếu nại', 'Delete complaint')}
+              aria-label={tr('Xóa phản ánh', 'Delete complaint')}
               icon={
                 <Icon
                   as={isSuccess ? MdCheckCircle : isDeleting ? MdAutorenew : MdDelete}
@@ -387,7 +387,7 @@ import {
               lineHeight="100%"
               mr="12px"
             >
-              {tr('Khiếu nại của bạn', 'Your Complaints')}
+              {tr('Phản ánh của bạn', 'Your Complaints')}
             </Text>
           </Flex>
           <Flex align="center">
@@ -418,7 +418,7 @@ import {
                 setMode('create');
               }}
             >
-              {tr('Tạo khiếu nại mới', 'Create a new complaint')}
+              {tr('Tạo phản ánh mới', 'Create a new complaint')}
             </Button>
           </Flex>
           <Flex align="center"></Flex>
@@ -534,12 +534,12 @@ import {
             <HStack align="start" spacing={2}>
                 <WarningIcon color="orange.400" boxSize={5} mt={1} />
                 <Text color={textColor} fontSize="md" fontWeight="700">
-                {tr('Bạn có chắc chắn muốn hủy khiếu nại này không?', 'Are you sure you want to cancel this complaint?')} <br />
+                {tr('Bạn có chắc chắn muốn hủy phản ánh này không?', 'Are you sure you want to cancel this complaint?')} <br />
                 <Text as="span" fontWeight="bold" color="red.500">
                     {tr('Lưu ý:', 'Note:')}
                 </Text>{' '}
                 {tr(
-                  'Những khiếu nại đang được xử lý hoặc đã giải quyết sẽ không thể hủy.',
+                  'Những phản ánh đang được xử lý hoặc đã giải quyết sẽ không thể hủy.',
                   'Complaints that are being processed or resolved cannot be canceled.'
                 )}
                 </Text>
@@ -578,7 +578,7 @@ import {
         <Modal isOpen={contentDisclosure.isOpen} onClose={contentDisclosure.onClose} size="2xl">
           <ModalOverlay />
           <ModalContent>
-            <ModalHeader>{tr('Toàn bộ nội dung khiếu nại', 'Full Complaint Content')}</ModalHeader>
+            <ModalHeader>{tr('Toàn bộ nội dung phản ánh', 'Full Complaint Content')}</ModalHeader>
             <ModalCloseButton />
             <ModalBody>
               <Text>{selectedContent}</Text>

@@ -9,6 +9,7 @@ class User {
   - password : String
   - role : String
   - activation : boolean
+  - pendingApproval : Boolean
   - residentId : Long
 }
 
@@ -37,8 +38,10 @@ class ApartmentFeeUnit {
   - serviceFeePerM2 : Long
   - waterFeePerM3 : Long
   - electricityFeePerKWh : Long
-  - parkingFeePerMonth : Long
-  - parkingFeePerHour : Long
+  - motorbikeParkingFeeByMonth : Long
+  - motorbikeParkingFeeByHour : Long
+  - carParkingFeeByMonth : Long
+  - carParkingFeeByHour : Long
 }
 
 class Bill {
@@ -49,6 +52,59 @@ class Bill {
   - dueDate : LocalDate
   - description : String
   - status : BillStatus
+  - paymentReferenceCode : String
+  - transactionId : String
+  - paymentError : String
+  - invoiceId : Long
+}
+
+class Invoice {
+  - id : Long
+  - invoiceNumber : String
+  - apartmentNumber : String
+  - totalAmount : Long
+  - dueDate : LocalDate
+  - paymentReferenceCode : String
+  - billIds : List<Long>
+  - status : InvoiceStatus
+}
+
+class ParkingLot {
+  - id : Long
+  - lotCode : String
+  - type : ParkingType
+  - status : ParkingLotStatus
+  - plate : String
+}
+
+class ParkingRental {
+  - id : Long
+  - startDate : LocalDate
+  - endDate : LocalDate
+}
+
+class Notification {
+  - id : Long
+  - message : String
+  - linkHeader : String
+  - linkAPI : String
+  - read : boolean
+  - createdAt : LocalDateTime
+}
+
+class ManualNotification {
+  - id : Long
+  - message : String
+  - createdAt : LocalDateTime
+}
+
+class Complaint {
+  - id : Long
+  - title : String
+  - content : String
+  - type : String
+  - status : ComplaintStatus
+  - createdAt : LocalDateTime
 }
 
 class ContributionType {
@@ -110,6 +166,26 @@ enum ContributionStatus {
   CLOSED
   CANCELED
 }
+enum InvoiceStatus {
+  UNPAID
+  PAID
+  FAILED
+  REFUNDED
+}
+enum ParkingType {
+  CAR
+  MOTORBIKE
+}
+enum ParkingLotStatus {
+  AVAILABLE
+  RENTED
+}
+enum ComplaintStatus {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
 enum PaymentStatus {
   UNPAID
   PAID
@@ -124,6 +200,12 @@ ContributionType "1" -- "*" Contribution
 Contribution "1" -- "*" ResidentContribution
 Resident "1" -- "*" ResidentContribution
 ApartmentFeeUnit ..> Bill
+Invoice "0..1" -- "1..*" Bill : gộp
+Apartment "1" -- "*" ParkingRental
+ParkingLot "1" -- "*" ParkingRental
+Resident "1" -- "*" Notification
+ManualNotification "*" -- "*" Resident
+Resident "1" -- "*" Complaint
 
 Resident --> ResidentStatus
 Apartment --> ApartmentStatus
@@ -132,4 +214,8 @@ Bill --> BillType
 Bill --> BillStatus
 Contribution --> ContributionStatus
 ResidentContribution --> PaymentStatus
+Invoice --> InvoiceStatus
+ParkingLot --> ParkingType
+ParkingLot --> ParkingLotStatus
+Complaint --> ComplaintStatus
 @enduml

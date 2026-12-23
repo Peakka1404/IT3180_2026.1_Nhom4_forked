@@ -356,7 +356,7 @@ const UtilityBillsCreation = () => {
       // Show success message
       toast({
         title: tr('Thành công', 'Success'),
-        description: tr('Tạo hóa đơn điện nước thành công', 'Utility bills created successfully'),
+        description: tr('Tạo khoản thu điện nước thành công', 'Utility bills created successfully'),
         status: 'success',
         duration: 3000,
         isClosable: true,
@@ -376,7 +376,7 @@ const UtilityBillsCreation = () => {
     } catch (error) {
       toast({
         title: tr('Lỗi', 'Error'),
-        description: error.response?.data?.message || tr('Không thể tạo hóa đơn điện nước', 'Failed to create utility bills'),
+        description: error.response?.data?.message || tr('Không thể tạo khoản thu điện nước', 'Failed to create utility bills'),
         status: 'error',
         duration: 3000,
         isClosable: true,
@@ -410,7 +410,7 @@ const UtilityBillsCreation = () => {
       {/* Header */}
       <Flex mb='20px' justify='space-between' align='center'>
         <Text color={textColor} fontSize='2xl' fontWeight='700'>
-          {tr('Tạo hóa đơn điện nước', 'Utility Bills Creation')}
+          {tr('Tạo khoản thu điện nước', 'Utility Bills Creation')}
         </Text>
       </Flex>
       
@@ -418,7 +418,7 @@ const UtilityBillsCreation = () => {
         <Alert status='success' mb={4}>
           <AlertIcon />
           <AlertTitle mr={2}>{tr('Thành công!', 'Success!')}</AlertTitle>
-          <AlertDescription>{tr('Các hóa đơn điện nước đã được tạo thành công.', 'Utility bills have been created successfully.')}</AlertDescription>
+          <AlertDescription>{tr('Các khoản thu điện nước đã được tạo thành công.', 'Utility bills have been created successfully.')}</AlertDescription>
         </Alert>
       )}
       
@@ -426,7 +426,7 @@ const UtilityBillsCreation = () => {
       <Card mb='20px'>
         <Flex p='20px' direction='column'>
           <Text color={textColor} fontSize='xl' fontWeight='600' mb='20px'>
-            {tr('Cấu hình hóa đơn', 'Bill Configuration')}
+            {tr('Cấu hình khoản thu', 'Bill Configuration')}
           </Text>
           
           <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} spacing='20px'>
@@ -709,7 +709,7 @@ const UtilityBillsCreation = () => {
                   onClick={handleCreateBills}
                   isLoading={isSubmitting}
                 >
-                  {tr('Tạo hóa đơn điện nước', 'Generate Utility Bills')}
+                  {tr('Tạo khoản thu điện nước', 'Generate Utility Bills')}
                 </Button>
               </Flex>
             </>

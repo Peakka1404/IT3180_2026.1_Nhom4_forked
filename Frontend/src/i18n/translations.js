@@ -3,25 +3,25 @@ const translations = {
     // Route names - Admin
     'route.admin.dashboard': 'Trang chủ Quản trị',
     'route.admin.profile': 'Hồ sơ cá nhân',
-    'route.admin.complaints': 'Khiếu nại cư dân',
+    'route.admin.complaints': 'Phản ánh cư dân',
     'route.admin.apartments': 'Quản lý căn hộ',
     'route.admin.residents': 'Quản lý cư dân',
-    'route.admin.bills': 'Quản lý hóa đơn',
+    'route.admin.bills': 'Quản lý khoản thu',
     'route.admin.contributions': 'Quản lý đóng góp',
     'route.admin.invoices': 'Quản lý phiếu thu',
     'route.admin.feeUnits': 'Quản lý đơn giá phí',
-    'route.admin.utilityBills': 'Tạo hóa đơn tiện ích',
+    'route.admin.utilityBills': 'Tạo khoản thu điện nước',
     'route.admin.notifications': 'Dịch vụ thông báo',
     'route.admin.parking': 'Quản lý bãi đỗ xe',
 
     // Route names - User
     'route.user.profile': 'Hồ sơ cư dân',
     'route.user.homepage': 'Trang chủ',
-    'route.user.complaints': 'Gửi khiếu nại',
+    'route.user.complaints': 'Gửi phản ánh',
     'route.user.parking': 'Đăng ký gửi xe',
-    'route.user.payment': 'Thanh toán hóa đơn',
+    'route.user.payment': 'Thanh toán khoản thu',
     'route.user.contributions': 'Đóng góp thiện nguyện',
-    'route.user.invoices': 'Hóa đơn của tôi',
+    'route.user.invoices': 'Hóa đơn tổng hợp của tôi',
 
     // Route names - Auth
     'route.auth.signIn': 'Đăng nhập',

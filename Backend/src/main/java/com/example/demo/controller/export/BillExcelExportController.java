@@ -35,13 +35,13 @@ public class BillExcelExportController {
         response.setHeader("Content-Disposition", "attachment; filename=" + filename);
 
         Workbook workbook = ExcelExportUtil.createWorkbook();
-        Sheet sheet = ExcelExportUtil.createSheet(workbook, "Danh sách hóa đơn");
+        Sheet sheet = ExcelExportUtil.createSheet(workbook, "Danh sách khoản thu");
 
         ExcelExportUtil.createReportTitleRow(sheet, "DANH SÁCH HÓA ĐƠN", 9);
         ExcelExportUtil.createExportInfoRow(sheet, 9);
 
         List<String> headers = Arrays.asList(
-                "ID", "Số căn hộ", "Loại hóa đơn", "Số tiền", "Ngày đến hạn", 
+                "ID", "Số căn hộ", "Loại khoản thu", "Số tiền", "Ngày đến hạn", 
                 "Mô tả", "Trạng thái", "Ngày tạo", "Mã tham chiếu thanh toán"
         );
 

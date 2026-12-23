@@ -98,15 +98,15 @@ const RULES = [
     en: (m) => `You have rented parking spot ${m[1]} for a ${m[2] === 'Ô tô' ? 'car' : m[2] === 'Xe máy' ? 'motorbike' : m[2]}, ending on ${m[3]}`,
   },
   {
-    re: /^Có khiếu nại mới từ (.+?) (?:\(căn hộ (.+?)\)|\[phòng số \[?(.*?)\]?\]): (.+)$/,
-    vi: (m) => `Có khiếu nại mới từ ${m[1]} (căn hộ ${m[2] || m[3] || 'chưa gắn căn hộ'}): ${m[4]}`,
+    re: /^Có (?:khiếu nại|phản ánh) mới từ (.+?) (?:\(căn hộ (.+?)\)|\[phòng số \[?(.*?)\]?\]): (.+)$/,
+    vi: (m) => `Có phản ánh mới từ ${m[1]} (căn hộ ${m[2] || m[3] || 'chưa gắn căn hộ'}): ${m[4]}`,
     en: (m) => `New complaint from ${m[1]} (apartment ${(m[2] || m[3] || 'none').replace('chưa gắn căn hộ', 'none')}): ${m[4]}`,
   },
   {
-    re: /^Khiếu nại (?:"(.+)" )?của bạn (?:đã chuyển sang trạng thái: )?(.+?)\s*$/,
+    re: /^(?:Khiếu nại|Phản ánh) (?:"(.+)" )?của bạn (?:đã chuyển sang trạng thái: )?(.+?)\s*$/,
     vi: (m) => m[1]
-      ? `Khiếu nại "${m[1]}" của bạn đã chuyển sang trạng thái: ${m[2]}`
-      : `Khiếu nại của bạn đã chuyển sang trạng thái: ${m[2]}`,
+      ? `Phản ánh "${m[1]}" của bạn đã chuyển sang trạng thái: ${m[2]}`
+      : `Phản ánh của bạn đã chuyển sang trạng thái: ${m[2]}`,
     en: (m) => `Your complaint${m[1] ? ` "${m[1]}"` : ''} is now: ${COMPLAINT_STATUS_EN[m[2]] || m[2]}`,
   },
 ];

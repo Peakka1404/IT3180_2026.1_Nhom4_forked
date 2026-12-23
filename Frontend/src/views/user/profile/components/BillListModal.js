@@ -71,14 +71,14 @@ import {
       <Modal isOpen={isOpen} onClose={onClose} size="6xl">
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>{tr("Danh sách hóa đơn", "Your Bill List")}</ModalHeader>
+          <ModalHeader>{tr("Danh sách khoản thu", "Your Bill List")}</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
             <Table variant="simple">
               <Thead>
                 <Tr>
                   <Th justifyContent="space-between" align="center" fontSize={{ sm: '10px', lg: '12px' }} color="gray.400" cursor="pointer" onClick={() => requestSort("billType")}>
-                    {tr("Loại hóa đơn", "Bill Type")}
+                    {tr("Loại khoản thu", "Bill Type")}
                   </Th>
                   <Th justifyContent="space-between" align="center" fontSize={{ sm: '10px', lg: '12px' }} color="gray.400" cursor="pointer" onClick={() => requestSort("amount")}>
                     {tr("Số tiền", "Amount")}

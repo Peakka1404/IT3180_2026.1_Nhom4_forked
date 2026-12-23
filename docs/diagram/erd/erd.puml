@@ -19,6 +19,7 @@ entity "USERS" as users {
   varchar password
   varchar role
   boolean activation
+  boolean pending_approval
   bigint resident_id <b>FK*</b>
   varchar date_created
 }
@@ -71,6 +72,12 @@ entity "BILLS" as bills {
   varchar description
   enum status
   timestamp created_at
+  varchar payment_reference_code
+  varchar qr_code_url
+  varchar transaction_id
+  varchar payment_error
+  timestamp last_check_time
+  bigint invoice_id <b>FK*</b>
 }
 
 entity "APARTMENT_FEE_UNITS" as apartment_fee_units {
@@ -80,8 +87,10 @@ entity "APARTMENT_FEE_UNITS" as apartment_fee_units {
   bigint service_fee_per_m2
   bigint water_fee_per_m3
   bigint electricity_fee_per_kwh
-  bigint parking_fee_per_month
-  bigint parking_fee_per_hour
+  bigint motorbike_parking_fee_by_month
+  bigint motorbike_parking_fee_by_hour
+  bigint car_parking_fee_by_month
+  bigint car_parking_fee_by_hour
 }
 
 entity "CONTRIBUTION_TYPES" as contribution_types {
@@ -124,6 +133,80 @@ entity "RESIDENT_CONTRIBUTIONS" as resident_contributions {
   varchar contribution_type_name
 }
 
+entity "INVOICES" as invoices {
+  bigint id <b>PK</b>
+  --
+  varchar invoice_number <b>UK</b>
+  varchar apartment_number <b>FK*</b>
+  varchar resident_name
+  bigint total_amount
+  varchar description
+  date due_date
+  varchar payment_reference_code
+  varchar qr_code_url
+  enum status
+  timestamp created_at
+  timestamp last_check_time
+}
+
+entity "INVOICE_BILL_MAPPING" as invoice_bill_mapping {
+  bigint invoice_id <b>FK</b>
+  bigint bill_id <b>FK*</b>
+}
+
+entity "PARKING_LOTS" as parking_lots {
+  bigint id <b>PK</b>
+  --
+  varchar lot_code <b>UK</b>
+  enum type
+  enum status
+  varchar bien_so
+}
+
+entity "PARKING_RENTALS" as parking_rentals {
+  bigint id <b>PK</b>
+  --
+  bigint apartment_id <b>FK</b>
+  bigint parking_lot_id <b>FK</b>
+  date start_date
+  date end_date
+}
+
+entity "NOTIFICATIONS" as notifications {
+  bigint id <b>PK</b>
+  --
+  bigint resident_id <b>FK</b>
+  varchar message
+  varchar link_header
+  varchar linkapi
+  boolean is_read
+  timestamp created_at
+}
+
+entity "MANUAL_NOTIFICATIONS" as manual_notifications {
+  bigint id <b>PK</b>
+  --
+  varchar message
+  timestamp created_at
+}
+
+entity "MANUAL_NOTIFICATION_RESIDENTS" as manual_notification_residents {
+  bigint manual_notification_id <b>FK</b>
+  bigint resident_id <b>FK</b>
+}
+
+entity "COMPLAINTS" as complaints {
+  bigint id <b>PK</b>
+  --
+  bigint resident_id <b>FK</b>
+  varchar title
+  text content
+  varchar type
+  boolean resolved
+  enum status
+  timestamp created_at
+}
+
 ' Nét liền: khóa ngoại thật. Nét đứt: tham chiếu do ứng dụng kiểm soát.
 residents |o..o| users : "có tài khoản"
 residents ||--o{ resident_apartment_numbers : "ở"
@@ -139,6 +222,15 @@ contribution_types ||..o{ contributions : "phân loại"
 contributions ||..o{ resident_contributions : "nhận"
 residents ||..o{ resident_contributions : "đóng góp"
 apartments ||..o{ resident_contributions : "theo căn hộ"
+invoices ||--o{ invoice_bill_mapping : "gộp"
+bills ||..o| invoice_bill_mapping : "thuộc"
+apartments ||..o{ invoices : "có"
+apartments ||--o{ parking_rentals : "thuê"
+parking_lots ||--o{ parking_rentals : "được thuê"
+residents ||--o{ notifications : "nhận"
+manual_notifications ||--o{ manual_notification_residents : "gửi tới"
+residents ||--o{ manual_notification_residents : "nhận"
+residents ||--o{ complaints : "gửi"
 
 note bottom of apartment_fee_units
   Bảng giá dùng chung, chỉ một dòng (id = 1).
